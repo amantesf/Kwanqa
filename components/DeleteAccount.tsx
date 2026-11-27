@@ -70,6 +70,8 @@ export default function DeleteAccount() {
         <li>Your account and login for {email}</li>
         <li>Your progress, grass, and climb streak</li>
         <li>Your Get started answers and course choices</li>
+        <li>Your place in a family, if you joined one</li>
+        <li>Your reminder settings and daily usage counts</li>
       </ul>
       <p className="delete-warning">This can’t be undone.</p>
       <p className="muted small">

@@ -135,9 +135,11 @@ export default function PrivacyPage() {
 
             <h2>How long we keep it</h2>
             <p>
-              We keep your account and progress for as long as your account exists. If you ask us
-              to delete your account, we delete your account and progress, except where we must
-              keep something to comply with the law.
+              We keep your account and progress for as long as your account exists. When you
+              delete your account, we delete your account, progress, answers, reminder settings,
+              family membership and daily usage counts, except where we must keep something to
+              comply with the law. Records of lessons you started or finished stay in our totals,
+              with nothing that links them to you.
             </p>
 
             <h2>Your choices and rights</h2>

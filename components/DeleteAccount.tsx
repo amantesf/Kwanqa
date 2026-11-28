@@ -73,6 +73,9 @@ export default function DeleteAccount() {
         <li>Your place in a family, if you joined one</li>
         <li>Your reminder settings and daily usage counts</li>
       </ul>
+      <p className="muted small">
+        Lessons you finished stay in our anonymous totals, with nothing that links them to you.
+      </p>
       <p className="delete-warning">This can’t be undone.</p>
       <p className="muted small">
         Want a copy first? <Link href="/profile">Download my data</Link> from your profile.

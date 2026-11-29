@@ -147,7 +147,7 @@ export default function PrivacyPage() {
               <li><strong>See or correct your information:</strong> your name, answers, and progress are on your profile page, and you can change your name there.</li>
               <li><strong>Retake the survey</strong> at any time from your profile.</li>
               <li><strong>Turn off reminder or holiday emails</strong> on your profile, or with the link in any of those emails.</li>
-              <li><strong>Delete your account</strong> at any time from your profile page (Account → Delete account). It deletes your account and progress right away.</li>
+              <li><strong>Delete your account</strong> at any time from your profile page (Account → Delete account). It deletes your account, progress and family membership right away.</li>
               <li><strong>Download a copy of your information</strong> from your profile page (Account → Download my data). It’s one file with your account, progress, lesson activity, family and the words you’ve marked. You can also email us for a copy.</li>
             </ul>
 

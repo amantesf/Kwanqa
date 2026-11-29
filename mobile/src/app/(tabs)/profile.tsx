@@ -445,6 +445,8 @@ export default function Profile() {
             ['Our approach', '/approach'],
             ['Our values', '/values'],
             ['Privacy', '/privacy'],
+            // account deletion has to be reachable from inside the app (App Store rule)
+            ['Delete account', '/delete-account'],
           ].map(([label, path]) => (
             <Pressable key={path} onPress={() => void WebBrowser.openBrowserAsync(SITE + path)} hitSlop={6}>
               <Text style={styles.linkText}>{label}</Text>

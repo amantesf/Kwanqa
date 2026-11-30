@@ -8,7 +8,7 @@ import { STORIES } from '@/lib/stories';
 const SITE = 'https://kwanqa.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ['', '/courses', '/fidel', '/abc', '/phrasebook', '/proverbs', '/holidays', '/talk', '/stories', '/merkato', '/family', '/passport', '/about', '/approach', '/values', '/privacy', '/signup', '/login'];
+  const pages = ['', '/courses', '/fidel', '/abc', '/phrasebook', '/proverbs', '/holidays', '/talk', '/stories', '/merkato', '/family', '/passport', '/welcome', '/stories/add', '/about', '/approach', '/values', '/privacy', '/signup', '/login'];
   return [
     ...pages.map(path => ({ url: `${SITE}${path}`, priority: path ? 0.7 : 1 })),
     ...Object.keys(courseContent).map(slug => ({ url: `${SITE}/courses/${slug}`, priority: 0.6 })),

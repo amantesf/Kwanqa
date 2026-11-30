@@ -445,6 +445,7 @@ export default function Profile() {
             ['Our approach', '/approach'],
             ['Our values', '/values'],
             ['Privacy', '/privacy'],
+            ['Download my data', '/profile'],
             // account deletion has to be reachable from inside the app (App Store rule)
             ['Delete account', '/delete-account'],
           ].map(([label, path]) => (

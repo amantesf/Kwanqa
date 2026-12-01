@@ -17,6 +17,9 @@ export default function NotFound() {
         <Link href="/courses" className="btn btn-block">
           Back to the trail
         </Link>
+        <Link href="/stories" className="btn btn-secondary btn-block">
+          Read a story
+        </Link>
         <Link href="/" className="btn btn-secondary btn-block">
           Home
         </Link>

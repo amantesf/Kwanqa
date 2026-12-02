@@ -2,6 +2,8 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import {
+  comebackEmail,
+  comebackFor,
   holidayEmail,
   holidayFor,
   oneClickUnsubscribeUrl,
@@ -9,13 +11,15 @@ import {
   reminderFor,
   unsubscribeUrl,
   type Candidate,
+  type ComebackCandidate,
   type HolidayCandidate,
   type ReminderKind,
 } from '@/lib/reminders';
 
 // Called every hour by the Supabase scheduler (see supabase/schema.sql).
 // Sends streak reminders to learners for whom it's now 7 pm, and holiday
-// emails to learners for whom it's 9 am on an Ethiopian holiday. Once a day
+// emails to learners for whom it's 9 am on an Ethiopian holiday, and come-back
+// emails at 7 pm to learners who've been away (lib/reminders.ts has the schedule). Once a day
 // it also clears out old AI usage counts (supabase/ai-limits.sql).
 
 const FROM = process.env.REMINDER_FROM ?? 'Walia from kwanqa <reminders@kwanqa.com>';
@@ -138,6 +142,26 @@ export async function POST(request: Request) {
   }
   const holidayResult = await send(holidayDue, 'holidays', ctx);
 
+  // Come-back emails, for learners who've been away (or never started)
+  const away = await admin.rpc('comeback_candidates');
+  let comebackDue: Outgoing[] = [];
+  // PGRST202: the come-back SQL hasn't been run yet, so these are simply off.
+  if (away.error && away.error.code !== 'PGRST202') failures.push(`comeback candidates: ${away.error.message}`);
+  else if (away.data) {
+    comebackDue = (away.data as ComebackCandidate[]).flatMap(c => {
+      const due = comebackFor(c, now);
+      if (!due) return [];
+      return [{
+        userId: c.user_id,
+        to: c.email,
+        kind: 'streak' as const,
+        email: comebackEmail(c, due, unsubscribeUrl(c.user_id, secret)),
+        record: { time_zone: c.time_zone, last_comeback: due.today },
+      }];
+    });
+  }
+  const comebackResult = await send(comebackDue, 'comeback', ctx);
+
   // Old AI usage counts, once a day at 03:00 UTC
   if (now.getUTCHours() === 3) {
     const tidy = await admin.rpc('ai_usage_tidy');
@@ -145,11 +169,12 @@ export async function POST(request: Request) {
     if (tidy.error && tidy.error.code !== 'PGRST202') failures.push(`ai usage tidy: ${tidy.error.message}`);
   }
 
-  failures.push(...streakResult.failures, ...holidayResult.failures);
+  failures.push(...streakResult.failures, ...holidayResult.failures, ...comebackResult.failures);
   return NextResponse.json(
     {
       streak: { checked: streak.data?.length ?? 0, due: streakDue.length, sent: streakResult.sent },
       holidays: { checked: festive.data?.length ?? 0, due: holidayDue.length, sent: holidayResult.sent },
+      comeback: { checked: away.data?.length ?? 0, due: comebackDue.length, sent: comebackResult.sent },
       failures,
     },
     { status: failures.length ? 500 : 200 },

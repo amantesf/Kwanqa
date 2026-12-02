@@ -182,7 +182,8 @@ function emailLayout(o: {
     </tr>
     <tr>
       <td style="background:#ffffff;border:2px solid #e5e5e5;border-bottom-width:5px;border-radius:24px;padding:32px 32px 28px;text-align:center;">
-        <img src="${SITE_URL}/email/walia.png" width="120" height="160" alt="Walia the ibex" style="display:inline-block;border:0;" />
+        <!-- Walia jumps (an animated GIF); email apps that don't play GIFs show him standing -->
+        <img src="${SITE_URL}/email/walia-jump.gif" width="120" height="174" alt="Walia the ibex, jumping" style="display:inline-block;border:0;" />
         <h1 style="margin:16px 0 10px;font-size:26px;line-height:1.25;font-weight:800;color:#3c3c3c;">${escapeHtml(o.heading)}</h1>
         ${o.feature ? `<p style="margin:0 0 18px;font-size:22px;line-height:1.5;font-weight:800;color:#d2582e;">${escapeHtml(o.feature)}</p>` : ''}
         ${paragraphs}

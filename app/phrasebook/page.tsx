@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Phrasebook from '@/components/Phrasebook';
 
+const description =
+  'Every key Amharic and English phrase and dialogue from a camp on one page, with audio and transliteration, to review before or after your lessons.';
+
 export const metadata: Metadata = {
   title: 'Phrasebook',
-  description: 'Everyday Amharic and English phrases with audio and transliteration: greetings, family, food, shopping, travel and more.',
+  description,
 };
 
 export default function PhrasebookPage() {

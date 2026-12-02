@@ -160,6 +160,45 @@ $$;
 revoke execute on function public.holiday_candidates() from public, anon, authenticated;
 grant execute on function public.holiday_candidates() to service_role;
 
+-- Learners who might need a come-back email: reminders on, a confirmed email,
+-- and no practice today or yesterday (or none at all yet). The server decides
+-- which of them are due today. Only the server (service role) can call this.
+create or replace function public.comeback_candidates()
+returns table (
+  user_id uuid, email text, name text, time_zone text, track text,
+  last_day text, signed_up date, grass integer, last_comeback date
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    u.id,
+    u.email::text,
+    coalesce(u.raw_user_meta_data ->> 'name', u.raw_user_meta_data ->> 'full_name'),
+    coalesce(r.time_zone, 'UTC'),
+    u.raw_user_meta_data -> 'onboarding' ->> 'track',
+    case when jsonb_array_length(coalesce(c.days, '[]'::jsonb)) > 0 then c.days ->> -1 end,
+    u.created_at::date,
+    coalesce(c.grass, 0),
+    r.last_comeback
+  from auth.users u
+  left join public.climbs c on c.user_id = u.id
+  left join public.reminders r on r.user_id = u.id
+  where coalesce(r.enabled, true)
+    and u.email is not null
+    and u.email_confirmed_at is not null
+    and (
+      c.days is null
+      or jsonb_array_length(c.days) = 0
+      or c.days ->> -1 < to_char(now() - interval '1 day', 'YYYY-MM-DD')
+    );
+$$;
+
+revoke execute on function public.comeback_candidates() from public, anon, authenticated;
+grant execute on function public.comeback_candidates() to service_role;
+
 -- Mistakes and passport stamps, saved in the account so they follow the learner
 -- to the app or a new phone: the questions waiting to be practised again (per
 -- camp) and the stamps already celebrated. Safe to run more than once.

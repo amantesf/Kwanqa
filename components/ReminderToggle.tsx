@@ -3,14 +3,19 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-// Profile switches for reminder emails: streak reminders and holiday emails.
+// Profile switches for reminder emails: practice reminders (streak and come-back
+// emails) and holiday emails.
 // Both are on unless the learner turned them off (here or from an email link).
 
 type Settings = { enabled: boolean; holiday_emails: boolean };
 type Field = keyof Settings;
 
 const SWITCHES: { field: Field; title: string; detail: string }[] = [
-  { field: 'enabled', title: 'Streak reminder emails', detail: 'An email at 7 pm if your streak is about to end.' },
+  {
+    field: 'enabled',
+    title: 'Practice reminder emails',
+    detail: 'At 7 pm when your streak is about to end, and now and then when you’ve been away.',
+  },
   { field: 'holiday_emails', title: 'Holiday emails', detail: 'A greeting at 9 am on Ethiopian holidays, with a holiday lesson.' },
 ];
 

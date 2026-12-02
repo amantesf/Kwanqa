@@ -129,6 +129,11 @@ revoke insert, update on public.reminders from anon, authenticated;
 grant insert (user_id, enabled, holiday_emails, time_zone, updated_at) on public.reminders to authenticated;
 grant update (user_id, enabled, holiday_emails, time_zone, updated_at) on public.reminders to authenticated;
 
+-- Come-back emails: when a learner stops practising (or never started), Walia
+-- writes at 7 pm their time on a schedule (lib/reminders.ts). They follow the
+-- same switch as streak reminders. Safe to run more than once.
+alter table public.reminders add column if not exists last_comeback date;
+
 -- Every learner who gets holiday emails, with the course they're on.
 -- Only the server (service role) can call this.
 create or replace function public.holiday_candidates()

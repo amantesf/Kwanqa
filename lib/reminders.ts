@@ -217,7 +217,7 @@ export function reminderEmail(name: string | null, streak: number, unsubscribe: 
     paragraphs: [line],
     button: { label: 'Keep climbing', href: learn },
     footer: 'You’re getting this because you have a kwanqa account and a climb streak.',
-    unsubscribe: { label: 'Turn off streak reminders', href: unsubscribe },
+    unsubscribe: { label: 'Turn off practice reminders', href: unsubscribe },
   });
   return { subject, html, text };
 }

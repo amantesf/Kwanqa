@@ -102,8 +102,9 @@ export default function PrivacyPage() {
               <li>To run your lessons, save your progress, and keep it in sync across devices.</li>
               <li>To send account emails, such as confirming your email or resetting your password.</li>
               <li>
-                To send a streak reminder email at 7 pm your time when your streak is about to end.
-                You can turn these off on your profile or with the link in any reminder.
+                To send practice reminder emails at 7 pm your time: when your streak is about to
+                end, and now and then when you haven’t practised for a while (we stop after six
+                months). You can turn these off on your profile or with the link in any reminder.
               </li>
               <li>
                 To send a greeting email on Ethiopian holidays, such as Enkutatash, Meskel, Genna,

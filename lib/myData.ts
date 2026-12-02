@@ -11,7 +11,7 @@ export async function myData(user: User) {
   const climb = await db.from('climbs').select('completed, grass, updated_at').eq('user_id', user.id).maybeSingle();
   const reminders = await db
     .from('reminders')
-    .select('enabled, time_zone, last_sent, updated_at')
+    .select('enabled, holiday_emails, time_zone, last_sent, last_comeback, updated_at')
     .eq('user_id', user.id)
     .maybeSingle();
   const member = await db.from('family_members').select('family_id, name, joined_at').eq('user_id', user.id).maybeSingle();

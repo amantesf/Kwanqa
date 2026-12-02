@@ -222,6 +222,58 @@ export function reminderEmail(name: string | null, streak: number, unsubscribe: 
   return { subject, html, text };
 }
 
+type ComebackCopy = { subject: string; heading: string; feature?: string; line: string; button: string };
+
+const language = (track: string | null) => (track === 'english' ? 'English' : 'Amharic');
+
+/** For learners who signed up but never finished a lesson, by days since signing up. */
+function firstLessonCopy(days: number, track: string | null): ComebackCopy {
+  const lang = language(track);
+  if (days === 1)
+    return {
+      subject: 'Your first lesson takes 3 minutes 🐐',
+      heading: 'Walia saved you a spot',
+      line: `Your ${lang} climb starts with one short lesson. Three minutes, and you’ll know your first words.`,
+      button: 'Start my first lesson',
+    };
+  if (days === 2)
+    return {
+      subject: `ሰላም is your first ${lang === 'Amharic' ? 'word' : 'step'}. Ready?`,
+      heading: 'One tap to start',
+      feature: 'ሰላም · selam · hello',
+      line: `Walia is at the bottom of the trail, waiting to teach you ${lang}. Your first lesson is ready.`,
+      button: 'Start climbing',
+    };
+  if (days === 3)
+    return {
+      subject: 'Walia is still at the bottom of the mountain',
+      heading: 'The trail is waiting',
+      line: `Every learner starts with one lesson. Yours is three minutes away.`,
+      button: 'Take the first step',
+    };
+  if (days <= 7)
+    return {
+      subject: `Your ${lang} won’t learn itself 👀`,
+      heading: 'Still thinking about it?',
+      line: 'Short lessons, real conversations, and Walia cheering you on. Give it three minutes today.',
+      button: 'Try one lesson',
+    };
+  if (days <= 14)
+    return {
+      subject: 'Two weeks, zero lessons. Walia is worried.',
+      heading: 'Two weeks already',
+      line: `Learning ${lang} gets easier with every lesson. The hardest part is the first one.`,
+      button: 'Start today',
+    };
+  return {
+    subject: 'Happy 30 days of… nothing? 📆',
+    heading: 'It doesn’t have to be this way',
+    feature: '30 days, 0 lessons',
+    line: 'Walia won’t keep bugging you. But your first lesson is still here, whenever you’re ready.',
+    button: 'Start my climb',
+  };
+}
+
 /** What each holiday email says about the day. */
 const HOLIDAY_COPY: Record<HolidayId, { subject: string; today: string; enjoy: string; learnAmharic: string; learnEnglish: string }> = {
   enkutatash: {

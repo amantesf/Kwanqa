@@ -274,6 +274,117 @@ function firstLessonCopy(days: number, track: string | null): ComebackCopy {
   };
 }
 
+/** For learners who stopped practising, by days away. */
+function awayCopy(days: number, track: string | null, grass: number): ComebackCopy {
+  const lang = language(track);
+  const grassLine = grass > 0 ? `You grew ${grass} grass on your climb. ` : '';
+  if (days === 2)
+    return {
+      subject: `Your ${lang} won’t practise itself.`,
+      heading: 'Practice makes progress!',
+      line: 'A few minutes a day is all it takes. Walia kept your place on the trail.',
+      button: 'Practise now',
+    };
+  if (days === 3)
+    return {
+      subject: 'Walia noticed you’re missing 👀',
+      heading: 'Three days away',
+      line: `${grassLine}One short lesson today and you’re climbing again.`,
+      button: 'Back to the trail',
+    };
+  if (days === 4)
+    return {
+      subject: 'These reminders don’t seem to be working…',
+      heading: 'Walia tried everything',
+      line: 'He’s not giving up on you. Five minutes. That’s all he asks.',
+      button: 'Fine, one lesson',
+    };
+  if (days === 5)
+    return {
+      subject: 'ናፍቀውናል · We miss you',
+      heading: 'ናፍቀውናል!',
+      feature: 'nafqewnal · we miss you',
+      line: `Walia’s been practising ${lang} alone, and it’s not the same. Come back for one lesson.`,
+      button: 'I’m back',
+    };
+  if (days === 7)
+    return {
+      subject: 'A week without ቋንቋ',
+      heading: 'One week away',
+      feature: '7 days',
+      line: `${grassLine}The words you learned are still there. A quick review brings them right back.`,
+      button: 'Review my words',
+    };
+  if (days === 10)
+    return {
+      subject: 'Walia is still waiting at the trail 🐐',
+      heading: 'Ten days. Walia counted.',
+      line: 'Pick up exactly where you left off. Your progress is saved.',
+      button: 'Pick up where I left off',
+    };
+  if (days === 14)
+    return {
+      subject: 'Your grass is wilting 🌱',
+      heading: 'Two weeks away',
+      line: `${grassLine}A little practice keeps it green.`,
+      button: 'Water my grass',
+    };
+  if (days === 21)
+    return {
+      subject: 'Three weeks. Walia is getting worried.',
+      heading: 'Is everything okay?',
+      line: `Life gets busy. When you’re ready, ${lang} is right where you left it.`,
+      button: 'Climb again',
+    };
+  if (days === 30)
+    return {
+      subject: 'Happy 30 days of… nothing? 📆',
+      heading: `No ${lang}. No progress.`,
+      feature: '30 days',
+      line: 'It doesn’t have to be this way. One lesson today starts a brand-new streak.',
+      button: 'Get back on track',
+    };
+  return {
+    subject: 'Walia hasn’t forgotten you',
+    heading: 'Still here, still climbing',
+    line: `Whenever you’re ready to pick up ${lang} again, your progress is saved and Walia is waiting.`,
+    button: 'Come back to kwanqa',
+  };
+}
+
+/** A come-back email: subject, HTML and plain text. */
+export function comebackEmail(
+  c: Pick<ComebackCandidate, 'name' | 'track' | 'grass'>,
+  due: { away: number; started: boolean },
+  unsubscribe: string,
+) {
+  const copy = due.started ? awayCopy(due.away, c.track, c.grass) : firstLessonCopy(due.away, c.track);
+  const first = firstName(c.name);
+  const hello = first ? `ሰላም ${first}!` : 'ሰላም!';
+  const learn = `${SITE_URL}/courses`;
+  const text = [
+    hello,
+    '',
+    copy.heading,
+    copy.line,
+    '',
+    `${copy.button}: ${learn}`,
+    '',
+    'Walia from kwanqa',
+    '',
+    `Don’t want these emails? Turn them off: ${unsubscribe}`,
+  ].join('\n');
+  const html = emailLayout({
+    heading: copy.heading,
+    feature: copy.feature,
+    paragraphs: [hello, copy.line],
+    button: { label: copy.button, href: learn },
+    footer: 'You’re getting this because you have a kwanqa account with practice reminders on.',
+    unsubscribe: { label: 'Turn off practice reminders', href: unsubscribe },
+  });
+  return { subject: copy.subject, html, text };
+}
+
 /** What each holiday email says about the day. */
 const HOLIDAY_COPY: Record<HolidayId, { subject: string; today: string; enjoy: string; learnAmharic: string; learnEnglish: string }> = {
   enkutatash: {

@@ -51,7 +51,7 @@ Every lesson is rooted in real Ethiopian life: the coffee ceremony, bargaining i
 
 ### More
 - Light and dark mode.
-- Streak reminder and holiday emails, with one-click unsubscribe.
+- Practice reminder emails (streak savers, plus come-back emails when you’ve been away) and holiday emails, with one-click unsubscribe.
 - Start without an account, then sign in with email or Google to keep your progress.
 - Download all your data, or delete your account, any time from your profile.
 

@@ -11,7 +11,7 @@ export default function Unsubscribe() {
   const params = useSearchParams();
   const [state, setState] = useState<'ask' | 'busy' | 'done' | 'error'>('ask');
   const holidays = params.get('k') === 'holidays';
-  const what = holidays ? 'holiday emails' : 'streak reminders';
+  const what = holidays ? 'holiday emails' : 'practice reminders';
 
   async function confirm() {
     setState('busy');

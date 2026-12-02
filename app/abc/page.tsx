@@ -4,7 +4,8 @@ import { PageHero } from '@/components/sections';
 
 export const metadata: Metadata = {
   title: 'The English alphabet',
-  description: 'The English alphabet for Amharic speakers: every letter with its sound, explained in Amharic, plus words to practise.',
+  description:
+    'የእንግሊዝኛ ፊደላት: the 26 letters of the English alphabet for Amharic speakers. Tap any letter to hear its name and an example word.',
 };
 
 export default function AbcPage() {

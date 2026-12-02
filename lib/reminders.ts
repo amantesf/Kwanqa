@@ -4,6 +4,8 @@ import { holidays, type Holiday, type HolidayId } from '@/lib/holidays';
 // Reminder emails (server only). Every hour the scheduler calls /api/reminders:
 // - streak reminders go out at 7 pm local time to learners who practiced
 //   yesterday but not yet today, so their climb streak is about to end;
+// - come-back emails go out at 7 pm local time when a learner has been away
+//   for a while (or signed up and never started), on the schedule below;
 // - holiday emails go out at 9 am local time on each Ethiopian holiday.
 
 export const SITE_URL = 'https://kwanqa.com';
@@ -26,6 +28,19 @@ export type HolidayCandidate = {
   time_zone: string;
   track: string | null;
   last_holiday: string | null;
+};
+
+export type ComebackCandidate = {
+  user_id: string;
+  email: string;
+  name: string | null;
+  time_zone: string;
+  track: string | null;
+  /** The last day they practised (YYYY-MM-DD), or null if they never have. */
+  last_day: string | null;
+  signed_up: string;
+  grass: number;
+  last_comeback: string | null;
 };
 
 /** Which emails an unsubscribe link turns off. */
@@ -56,6 +71,17 @@ function previousDay(date: string) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Whole days from one YYYY-MM-DD to another. */
+function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+// Days away when Walia writes. Often at first, like a friend checking in,
+// then monthly for half a year, then he stops, so kwanqa never ends up as spam.
+export const COMEBACK_DAYS = [2, 3, 4, 5, 7, 10, 14, 21, 30, 60, 90, 120, 150, 180];
+// Days since signing up, for learners who never finished a first lesson.
+export const FIRST_LESSON_DAYS = [1, 2, 3, 5, 7, 14, 30];
+
 /** Days in a row up to and including `lastDay`. */
 function streakEnding(days: Set<string>, lastDay: string) {
   let count = 0;
@@ -71,6 +97,18 @@ export function reminderFor(candidate: Candidate, now: Date) {
   const yesterday = previousDay(today);
   if (days.has(today) || !days.has(yesterday)) return null;
   return { today, streak: streakEnding(days, yesterday) };
+}
+
+/** The come-back email this learner should get right now (7 pm on a scheduled day), or null. */
+export function comebackFor(candidate: ComebackCandidate, now: Date) {
+  const { date: today, hour } = localTime(now, candidate.time_zone);
+  if (hour !== REMINDER_HOUR || candidate.last_comeback === today) return null;
+  if (candidate.last_day) {
+    const away = daysBetween(candidate.last_day, today);
+    return COMEBACK_DAYS.includes(away) ? { today, away, started: true } : null;
+  }
+  const since = daysBetween(candidate.signed_up, today);
+  return FIRST_LESSON_DAYS.includes(since) ? { today, away: since, started: false } : null;
 }
 
 /** YYYY-MM-DD of a holiday in a year (holiday dates are calendar days). */

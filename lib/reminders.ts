@@ -167,12 +167,19 @@ function emailLayout(o: {
   button: { label: string; href: string };
   footer: string;
   unsubscribe: { label: string; href: string };
+  /** The grey preview line inboxes show after the subject. */
+  preheader?: string;
 }) {
+  // Hidden text at the very top: inboxes show it as the preview line, instead
+  // of picking up "kwanqa" from the logo's alt text.
+  const preheader = o.preheader
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${escapeHtml(o.preheader)}</div>\n  `
+    : '';
   const paragraphs = o.paragraphs
     .map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#777777;">${escapeHtml(p)}</p>`)
     .join('\n        ');
   return `<div style="margin:0;padding:32px 16px;background:#fcede6;font-family:'Nunito','Segoe UI',Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
+  ${preheader}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
     <tr>
       <td style="padding:0 0 20px;text-align:center;">
         <a href="${SITE_URL}" style="text-decoration:none;">

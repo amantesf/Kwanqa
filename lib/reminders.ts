@@ -389,6 +389,7 @@ export function comebackEmail(
     button: { label: copy.button, href: learn },
     footer: 'You’re getting this because you have a kwanqa account with practice reminders on.',
     unsubscribe: { label: 'Turn off practice reminders', href: unsubscribe },
+    preheader: copy.line,
   });
   return { subject: copy.subject, html, text };
 }

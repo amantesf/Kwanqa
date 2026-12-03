@@ -467,6 +467,7 @@ export function holidayEmail(name: string | null, holiday: Holiday, track: strin
     button: { label: 'Open the holiday lesson', href: lesson },
     footer: 'You’re getting this because you have a kwanqa account.',
     unsubscribe: { label: 'Turn off holiday emails', href: unsubscribe },
+    preheader: `${holiday.greeting.english} ${copy.today}`,
   });
   return { subject, html, text };
 }

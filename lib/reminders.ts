@@ -160,6 +160,12 @@ function escapeHtml(text: string) {
 const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] ?? '';
 
 /** The shared kwanqa email layout: logo, a white card with Walia, a button, and a footer. */
+/** Escapes text for HTML and marks runs of Ge’ez script as Amharic, so screen
+ * readers in email apps read ሰላም in Amharic instead of spelling it out. */
+function withAmharic(text: string) {
+  return escapeHtml(text).replace(/[\u1200-\u137F]+(?:[\s·!?.,]+[\u1200-\u137F]+)*/g, run => `<span lang="am">${run}</span>`);
+}
+
 function emailLayout(o: {
   heading: string;
   feature?: string;
@@ -176,7 +182,7 @@ function emailLayout(o: {
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${escapeHtml(o.preheader)}</div>\n  `
     : '';
   const paragraphs = o.paragraphs
-    .map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#777777;">${escapeHtml(p)}</p>`)
+    .map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#777777;">${withAmharic(p)}</p>`)
     .join('\n        ');
   return `<div lang="en" dir="ltr" style="margin:0;padding:32px 16px;background:#fcede6;font-family:'Nunito','Segoe UI',Helvetica,Arial,sans-serif;">
   ${preheader}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
@@ -191,8 +197,8 @@ function emailLayout(o: {
       <td style="background:#ffffff;border:2px solid #e5e5e5;border-bottom-width:5px;border-radius:24px;padding:32px 32px 28px;text-align:center;">
         <!-- Walia jumps (an animated GIF); email apps that don't play GIFs show him standing -->
         <img src="${SITE_URL}/email/walia-jump.gif" width="120" height="174" alt="Walia the ibex, jumping" style="display:inline-block;border:0;" />
-        <h1 style="margin:16px 0 10px;font-size:26px;line-height:1.25;font-weight:800;color:#3c3c3c;">${escapeHtml(o.heading)}</h1>
-        ${o.feature ? `<p style="margin:0 0 18px;font-size:22px;line-height:1.5;font-weight:800;color:#d2582e;">${escapeHtml(o.feature)}</p>` : ''}
+        <h1 style="margin:16px 0 10px;font-size:26px;line-height:1.25;font-weight:800;color:#3c3c3c;">${withAmharic(o.heading)}</h1>
+        ${o.feature ? `<p style="margin:0 0 18px;font-size:22px;line-height:1.5;font-weight:800;color:#d2582e;">${withAmharic(o.feature)}</p>` : ''}
         ${paragraphs}
         <a href="${o.button.href}" style="display:inline-block;margin-top:10px;padding:15px 32px;border-radius:16px;background:#d2582e;border-bottom:4px solid #a8431f;color:#ffffff;font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;text-decoration:none;">
           ${escapeHtml(o.button.label)}

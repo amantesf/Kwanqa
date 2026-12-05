@@ -10,7 +10,12 @@ create table if not exists public.climbs (
 
 alter table public.climbs enable row level security;
 
--- Learners can only see and change their own row.
+-- Learners can only see and change their own row. Dropped first so this file
+-- can be run again (to add later features) without failing here.
+drop policy if exists "Read own climb" on public.climbs;
+drop policy if exists "Insert own climb" on public.climbs;
+drop policy if exists "Update own climb" on public.climbs;
+
 create policy "Read own climb" on public.climbs
   for select using (auth.uid() = user_id);
 

@@ -31,6 +31,30 @@ create policy "Update own climb" on public.climbs
 alter table public.climbs add column if not exists days jsonb not null default '[]'::jsonb;
 alter table public.climbs add column if not exists log jsonb not null default '{}'::jsonb;
 
+-- The words a learner marked in Stories (learning or known) and their notes,
+-- so they follow the learner to every device. Safe to run more than once.
+create table if not exists public.known_words (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  words jsonb not null default '{}'::jsonb,
+  notes jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.known_words enable row level security;
+
+drop policy if exists "Read own words" on public.known_words;
+drop policy if exists "Insert own words" on public.known_words;
+drop policy if exists "Update own words" on public.known_words;
+
+create policy "Read own words" on public.known_words
+  for select using (auth.uid() = user_id);
+
+create policy "Insert own words" on public.known_words
+  for insert with check (auth.uid() = user_id);
+
+create policy "Update own words" on public.known_words
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 -- Lets a logged-in learner delete their own account from the profile page.
 -- Their climbs row goes with it (on delete cascade). Safe to run more than once.
 create or replace function public.delete_account()

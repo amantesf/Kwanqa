@@ -178,7 +178,7 @@ function emailLayout(o: {
   const paragraphs = o.paragraphs
     .map(p => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#777777;">${escapeHtml(p)}</p>`)
     .join('\n        ');
-  return `<div style="margin:0;padding:32px 16px;background:#fcede6;font-family:'Nunito','Segoe UI',Helvetica,Arial,sans-serif;">
+  return `<div lang="en" dir="ltr" style="margin:0;padding:32px 16px;background:#fcede6;font-family:'Nunito','Segoe UI',Helvetica,Arial,sans-serif;">
   ${preheader}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
     <tr>
       <td style="padding:0 0 20px;text-align:center;">

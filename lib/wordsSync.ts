@@ -64,9 +64,23 @@ async function syncWords(id: string) {
   lastSaved = merged;
 }
 
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+/** Saves this device's words to the account a moment after they change. */
+export function requestWordsSync() {
+  if (!userId) return;
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = null;
+    if (userId && JSON.stringify(localWords()) !== lastSaved) void syncWords(userId);
+  }, 2000);
+}
+
 /** Starts syncing for a learner, or stops (null) when they log out. */
 export function startWordsSync(id: string | null) {
   userId = id;
   lastSaved = '';
+  if (timer) clearTimeout(timer);
+  timer = null;
   if (id) void syncWords(id);
 }

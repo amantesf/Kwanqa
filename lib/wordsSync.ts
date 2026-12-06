@@ -1,4 +1,5 @@
-import type { WordNote, WordStatus } from '@/lib/knownWords';
+import { clearWords, knownWordsSnapshot, replaceWords, type WordNote, type WordStatus } from '@/lib/knownWords';
+import { supabase } from '@/lib/supabase';
 
 // Keeps the words a learner marks in Stories in their account (the
 // `known_words` table), so they follow them from their laptop to their phone.
@@ -22,4 +23,50 @@ export function mergeWords(a: Words, b: Words): Words {
 /** Combines two devices' notes; this device's note wins for the same word. */
 export function mergeNotes(local: Notes, remote: Notes): Notes {
   return { ...remote, ...local };
+}
+
+export { clearWords };
+
+/** This device's words and notes. */
+function localWords(): { words: Words; notes: Notes } {
+  const { words, notes } = knownWordsSnapshot();
+  return { words: words as Words, notes: notes as unknown as Notes };
+}
+
+let userId: string | null = null;
+let lastSaved = ''; // what the account holds as of our last sync
+let missingTable = false; // true once the database turns out not to have known_words yet
+
+/** Pulls the account's words, combines them with this device's, and saves the result to both. */
+async function syncWords(id: string) {
+  if (!supabase || missingTable) return;
+  const { data, error } = await supabase.from('known_words').select('words, notes').eq('user_id', id).maybeSingle();
+  if (error) {
+    if (error.code === '42P01' || error.code === 'PGRST205') {
+      missingTable = true;
+      console.warn('Kwanqa: no known_words table yet, so Stories words stay on this device. Run supabase/schema.sql.');
+    }
+    return;
+  }
+  if (userId !== id) return; // logged out or switched accounts meanwhile
+  const local = localWords();
+  const remote = { words: (data?.words ?? {}) as Words, notes: (data?.notes ?? {}) as Notes };
+  const words = mergeWords(local.words, remote.words);
+  const notes = mergeNotes(local.notes, remote.notes);
+  const merged = JSON.stringify({ words, notes });
+  if (merged !== JSON.stringify(local)) replaceWords(words, notes);
+  if (merged !== JSON.stringify(remote)) {
+    const { error: saveError } = await supabase
+      .from('known_words')
+      .upsert({ user_id: id, words, notes, updated_at: new Date().toISOString() });
+    if (saveError) return;
+  }
+  lastSaved = merged;
+}
+
+/** Starts syncing for a learner, or stops (null) when they log out. */
+export function startWordsSync(id: string | null) {
+  userId = id;
+  lastSaved = '';
+  if (id) void syncWords(id);
 }

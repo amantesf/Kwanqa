@@ -29,6 +29,18 @@ function parse(raw: string): Record<string, Exclude<WordStatus, 'new'>> {
   }
 }
 
+/** Calls back whenever the words or their notes change, on this tab or another. */
+export function subscribeWords(listener: () => void) {
+  listeners.add(listener);
+  const stop = onOtherTab(key => {
+    if (key === KEY || key === NOTES_KEY || key === null) listener();
+  });
+  return () => {
+    listeners.delete(listener);
+    stop();
+  };
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const stop = onOtherTab(key => {

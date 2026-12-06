@@ -138,6 +138,27 @@ export function knownWordsSnapshot() {
   return { words: parse(readRaw()), notes: parse(readNotesRaw()) };
 }
 
+/** Replaces this device's words and notes, e.g. with the account's copy. */
+export function replaceWords(words: Record<string, Exclude<WordStatus, 'new'>>, notes: Record<string, WordNote>) {
+  try {
+    storage().setItem(KEY, JSON.stringify(words));
+  } catch {
+    // storage blocked: nothing to replace
+  }
+  writeNotes({ ...notes });
+}
+
+/** Forgets the words and notes on this device (after logging out). */
+export function clearWords() {
+  try {
+    storage().removeItem(KEY);
+    storage().removeItem(NOTES_KEY);
+  } catch {
+    // storage blocked: nothing saved anyway
+  }
+  listeners.forEach(l => l());
+}
+
 /** A review answer: three right in a row makes a word known; a miss starts over. */
 export function reviewWord(word: string, right: boolean) {
   const notes = parse(readNotesRaw()) as unknown as Record<string, WordNote>;

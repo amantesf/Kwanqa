@@ -19,6 +19,7 @@ import {
 } from '@/lib/accountSync';
 import { clearClimb, mergeClimbs, readClimb, replaceClimb, subscribeClimb, type Climb } from '@/lib/climb';
 import { clearProfile, normalizeProfile, readProfile, saveProfile, subscribeProfile } from '@/lib/profile';
+import { requestWordsSync, startWordsSync } from '@/lib/wordsSync';
 
 type AuthState = {
   user: User | null;
@@ -312,6 +313,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         // Supabase recommends doing follow-up requests outside this callback.
         window.setTimeout(() => {
           startSync(next.id);
+          startWordsSync(next.id);
           syncProfile(next);
           saveTimeZone(next.id);
         }, 0);

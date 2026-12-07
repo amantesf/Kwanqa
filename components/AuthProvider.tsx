@@ -337,7 +337,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       if (!signingOut.current) requestWordsSync();
     });
     const onVisible = () => {
-      if (document.visibilityState === 'visible') requestSync();
+      if (document.visibilityState !== 'visible') return;
+      requestSync();
+      startWordsSync(user.id); // catch up with words marked on another device
     };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', requestSync);

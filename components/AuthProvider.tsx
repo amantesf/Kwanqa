@@ -19,6 +19,7 @@ import {
 } from '@/lib/accountSync';
 import { clearClimb, mergeClimbs, readClimb, replaceClimb, subscribeClimb, type Climb } from '@/lib/climb';
 import { clearProfile, normalizeProfile, readProfile, saveProfile, subscribeProfile } from '@/lib/profile';
+import { subscribeWords } from '@/lib/knownWords';
 import { requestWordsSync, startWordsSync } from '@/lib/wordsSync';
 
 type AuthState = {
@@ -332,6 +333,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribeExtras = subscribeExtras(() => {
       if (!signingOut.current) requestSync();
     });
+    const unsubscribeWords = subscribeWords(() => {
+      if (!signingOut.current) requestWordsSync();
+    });
     const onVisible = () => {
       if (document.visibilityState === 'visible') requestSync();
     };
@@ -340,6 +344,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       unsubscribe();
       unsubscribeExtras();
+      unsubscribeWords();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', requestSync);
     };

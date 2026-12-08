@@ -14,6 +14,7 @@ export async function myData(user: User) {
     .select('enabled, holiday_emails, time_zone, last_sent, last_comeback, updated_at')
     .eq('user_id', user.id)
     .maybeSingle();
+  const marked = await db.from('known_words').select('words, notes, updated_at').eq('user_id', user.id).maybeSingle();
   const member = await db.from('family_members').select('family_id, name, joined_at').eq('user_id', user.id).maybeSingle();
   const family = member.data
     ? (await db.from('families').select('name').eq('id', member.data.family_id).maybeSingle()).data
@@ -39,6 +40,8 @@ export async function myData(user: User) {
     progress: climb.data ?? null,
     reminder_emails: reminders.data ?? null,
     lesson_activity: events.data ?? [],
+    // the words you marked as learning or known in Stories, with your notes
+    stories_words: marked.data ?? null,
     // how many word lookups, Talk answers and recordings you used each day
     daily_ai_use: usage.data ?? [],
     // the family's name and how you appear in it (not the other members)

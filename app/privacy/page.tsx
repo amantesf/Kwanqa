@@ -93,8 +93,9 @@ export default function PrivacyPage() {
               (they stay saved in your account).
             </p>
             <p>
-              Books you add in Stories, and the words you mark as new, learning or known, are kept
-              only in your browser. They’re never uploaded to us.
+              Books you add in Stories are kept only in your browser. They’re never uploaded to us.
+              The words you mark as learning or known (and their meanings) are kept in your browser,
+              and, if you’re logged in, saved to your account so they follow you to other devices.
             </p>
 
             <h2>How we use your information</h2>

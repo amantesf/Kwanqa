@@ -20,7 +20,7 @@ import {
 import { clearClimb, mergeClimbs, readClimb, replaceClimb, subscribeClimb, type Climb } from '@/lib/climb';
 import { clearProfile, normalizeProfile, readProfile, saveProfile, subscribeProfile } from '@/lib/profile';
 import { subscribeWords } from '@/lib/knownWords';
-import { requestWordsSync, startWordsSync } from '@/lib/wordsSync';
+import { clearWords, requestWordsSync, startWordsSync } from '@/lib/wordsSync';
 
 type AuthState = {
   user: User | null;
@@ -306,8 +306,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         // Covers expired sessions too: never leave one person's progress for the next.
         startSync(null); // stop first, so the cleared copy is never saved
+        startWordsSync(null);
         clearClimb();
         clearExtras();
+        clearWords();
         clearProfile();
       }
       if (next && (event === 'INITIAL_SESSION' || (event === 'SIGNED_IN' && wasSignedOut))) {
@@ -365,9 +367,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (signingOut.current) return; // ignore extra clicks while logging out
     signingOut.current = true;
     startSync(null);
+    startWordsSync(null);
     await supabase?.auth.signOut();
     clearClimb(); // the account keeps the progress; this device forgets it
     clearExtras();
+    clearWords();
     clearProfile();
     signingOut.current = false;
     router.push('/');

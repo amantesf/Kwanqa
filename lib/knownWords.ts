@@ -2,7 +2,8 @@
 // "learning" (still getting it) or "known"; every other word is new. The
 // count of known words is the progress number on /stories.
 //
-// Kept on this device (lib/storage.ts), keyed by the word as written.
+// Kept on this device (lib/storage.ts), keyed by the word as written, and in
+// the learner's account when they're logged in (lib/wordsSync.ts).
 
 import { useMemo, useSyncExternalStore } from 'react';
 import { onOtherTab, storage } from '@/lib/storage';

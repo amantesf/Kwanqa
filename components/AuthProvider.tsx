@@ -386,9 +386,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       return 'Couldn’t delete your account. Please try again, or email us.';
     }
     startSync(null);
+    startWordsSync(null);
     await supabase.auth.signOut({ scope: 'local' }); // the account is gone, so just forget it here
     clearClimb();
     clearExtras();
+    clearWords();
     clearProfile();
     signingOut.current = false;
     router.push('/');

@@ -38,7 +38,7 @@ Every lesson is rooted in real Ethiopian life: the coffee ceremony, bargaining i
 - Hand-written Amharic stories with a gloss for every word.
 - A **library of 29 illustrated storybooks** (see Credits below).
 - **Add your own book**: upload a PDF or paste Amharic text, and read it with tap-to-translate.
-- Tap any word to see its meaning and transliteration, and mark it **new**, **learning** or **known**. Your known-word count grows as you read.
+- Tap any word to see its meaning and transliteration, and mark it **new**, **learning** or **known**. Your known-word count grows as you read, and your words follow you to any device when you're logged in.
 
 ### 🛒 Games and culture
 - **Merkato**: bargain your way through three market stalls.

@@ -72,6 +72,7 @@ export default function DeleteAccount() {
         <li>Your Get started answers and course choices</li>
         <li>Your place in a family, if you joined one</li>
         <li>Your reminder settings and daily usage counts</li>
+        <li>The words you marked in Stories</li>
       </ul>
       <p className="muted small">
         Lessons you finished stay in our anonymous totals, with nothing that links them to you.

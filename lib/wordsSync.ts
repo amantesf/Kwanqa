@@ -35,6 +35,7 @@ function localWords(): { words: Words; notes: Notes } {
 
 let userId: string | null = null;
 let lastSaved = ''; // what the account holds as of our last sync
+let base: Words | null = null; // the account's words as of our last sync
 let missingTable = false; // true once the database turns out not to have known_words yet
 
 /** Pulls the account's words, combines them with this device's, and saves the result to both. */
@@ -62,6 +63,7 @@ async function syncWords(id: string) {
     if (saveError) return;
   }
   lastSaved = merged;
+  base = words;
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -80,6 +82,7 @@ export function requestWordsSync() {
 export function startWordsSync(id: string | null) {
   userId = id;
   lastSaved = '';
+  base = null;
   if (timer) clearTimeout(timer);
   timer = null;
   if (id) void syncWords(id);

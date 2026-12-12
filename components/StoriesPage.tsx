@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/AuthProvider';
 import LearnSidebar from '@/components/LearnSidebar';
 import Reader, { tokenize, type ReaderPage } from '@/components/Reader';
 import { amharicAudio } from '@/lib/amharicAudio';
@@ -378,6 +379,7 @@ function MyBookReader({ id }: { id: string }) {
 // Words: review what you're learning
 
 function Words() {
+  const { user } = useAuth();
   const { status } = useKnownWords();
   const notes = useWordNotes();
   const learning = Object.entries(notes).filter(([w]) => status(w) === 'learning');
@@ -392,6 +394,15 @@ function Words() {
       <header className="st-head">
         <h1>Words you’re learning</h1>
         <p className="lead">Know it three times in a row and it moves to your known words.</p>
+        <p className="st-fine">
+          {user ? (
+            'Your words are saved to your account, so they’re on every device you log in on.'
+          ) : (
+            <>
+              Your words are saved on this device. <Link href="/login">Log in</Link> to keep them on every device.
+            </>
+          )}
+        </p>
       </header>
       {!card ? (
         <p className="muted">

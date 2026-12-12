@@ -9,13 +9,24 @@ type Words = Record<string, Exclude<WordStatus, 'new'>>;
 type Notes = Record<string, WordNote>;
 
 /**
- * Combines two devices' words: every word marked on either, and "known" wins
- * over "learning", since a word someone knows on one device they know on all.
+ * Combines two devices' words. `base` is the account's copy as of the last
+ * sync: a word one side changed since then (marked, moved back to learning,
+ * or unmarked) takes that side's change, so an unmarked word doesn't come back
+ * from the other device. When both changed it, or there's no base yet (the
+ * first sync), "known" wins, since a word someone knows on one device they
+ * know on all.
  */
-export function mergeWords(a: Words, b: Words): Words {
-  const out: Words = { ...a };
-  for (const [word, status] of Object.entries(b)) {
-    if (out[word] !== 'known') out[word] = status;
+export function mergeWords(local: Words, remote: Words, base: Words | null = null): Words {
+  const out: Words = {};
+  for (const word of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const l = local[word];
+    const r = remote[word];
+    let pick: Words[string] | undefined;
+    if (l === r) pick = l;
+    else if (base && l === base[word]) pick = r; // only the other device changed it
+    else if (base && r === base[word]) pick = l; // only this device changed it
+    else pick = l === 'known' || r === 'known' ? 'known' : (l ?? r);
+    if (pick) out[word] = pick;
   }
   return out;
 }
@@ -52,7 +63,7 @@ async function syncWords(id: string) {
   if (userId !== id) return; // logged out or switched accounts meanwhile
   const local = localWords();
   const remote = { words: (data?.words ?? {}) as Words, notes: (data?.notes ?? {}) as Notes };
-  const words = mergeWords(local.words, remote.words);
+  const words = mergeWords(local.words, remote.words, base);
   const notes = mergeNotes(local.notes, remote.notes);
   const merged = JSON.stringify({ words, notes });
   if (merged !== JSON.stringify(local)) replaceWords(words, notes);

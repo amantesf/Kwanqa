@@ -344,13 +344,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       startWordsSync(user.id); // catch up with words marked on another device
     };
     document.addEventListener('visibilitychange', onVisible);
+    const onOnline = () => startWordsSync(user.id); // catch up on words marked while offline
     window.addEventListener('online', requestSync);
+    window.addEventListener('online', onOnline);
     return () => {
       unsubscribe();
       unsubscribeExtras();
       unsubscribeWords();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', requestSync);
+      window.removeEventListener('online', onOnline);
     };
   }, [user]);
 

@@ -380,7 +380,7 @@ function MyBookReader({ id }: { id: string }) {
 
 function Words() {
   const { user } = useAuth();
-  const { status } = useKnownWords();
+  const { status, known: knownCount } = useKnownWords();
   const notes = useWordNotes();
   const learning = Object.entries(notes).filter(([w]) => status(w) === 'learning');
   const [i, setI] = useState(0);
@@ -394,6 +394,11 @@ function Words() {
       <header className="st-head">
         <h1>Words you’re learning</h1>
         <p className="lead">Know it three times in a row and it moves to your known words.</p>
+        {knownCount > 0 && (
+          <p className="st-known-count">
+            You know <strong>{knownCount}</strong> Amharic {knownCount === 1 ? 'word' : 'words'} 🎉
+          </p>
+        )}
         <p className="st-fine">
           {user ? (
             'Your words are saved to your account, so they’re on every device you log in on.'

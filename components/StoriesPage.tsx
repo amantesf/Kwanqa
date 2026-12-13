@@ -406,7 +406,8 @@ function Words() {
       </header>
       {!card ? (
         <p className="muted">
-          No words to review yet. In any story, tap a word and mark it <strong>Learning</strong>.
+          No words to review yet. In any <Link href="/stories">story</Link>, tap a word and mark it{' '}
+          <strong>Learning</strong>.
         </p>
       ) : (
         <div className="st-review">

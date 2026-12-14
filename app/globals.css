@@ -13466,6 +13466,18 @@ body:has(.practice-screen) {
   font-size: 18px;
 }
 
+/* the list of words you know, folded away under the review card */
+.st-known-words {
+  margin-top: 20px;
+}
+
+.st-known-words summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--text-strong);
+  margin-bottom: 10px;
+}
+
 /* the word you tapped: its sound, meaning, and how well you know it */
 .st-panel {
   position: fixed;

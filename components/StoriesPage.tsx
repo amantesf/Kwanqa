@@ -15,7 +15,7 @@ import LearnSidebar from '@/components/LearnSidebar';
 import Reader, { tokenize, type ReaderPage } from '@/components/Reader';
 import { amharicAudio } from '@/lib/amharicAudio';
 import { fidelRoman } from '@/lib/fidelRoman';
-import { reviewWord, setWordStatus, useKnownWords, useWordNotes } from '@/lib/knownWords';
+import { reviewWord, setWordNote, setWordStatus, useKnownWords, useWordNotes } from '@/lib/knownWords';
 import { LEVEL_NAMES, LIBRARY, cleanWord, libraryBook, licenseUrl, splitSentences, type LibraryBook } from '@/lib/library';
 import { amharicShare, bookPages, deleteBook, getBook, newBookId, saveBook, useMyBooks, type MyBook } from '@/lib/myBooks';
 import { useProfile } from '@/lib/profile';
@@ -484,7 +484,17 @@ function Words() {
             {knownWords.map(([w, n]) => (
               <li key={w}>
                 <span lang="am">{w}</span> <small>{n.tr || fidelRoman(w)}</small>
-                {n.meaning && ` · ${n.meaning}`}
+                {n.meaning && ` · ${n.meaning}`}{' '}
+                <button
+                  type="button"
+                  className="st-link-btn"
+                  onClick={() => {
+                    setWordNote(w, { ...n, streak: 0 }); // start its three-in-a-row over
+                    setWordStatus(w, 'learning');
+                  }}
+                >
+                  Practise again
+                </button>
               </li>
             ))}
           </ul>

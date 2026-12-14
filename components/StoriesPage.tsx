@@ -383,6 +383,7 @@ function Words() {
   const { status, known: knownCount } = useKnownWords();
   const notes = useWordNotes();
   const learning = Object.entries(notes).filter(([w]) => status(w) === 'learning');
+  const knownWords = Object.entries(notes).filter(([w]) => status(w) === 'known');
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
   const card = learning.length ? learning[i % learning.length] : null;
@@ -475,6 +476,19 @@ function Words() {
             </li>
           ))}
         </ul>
+      )}
+      {knownWords.length > 0 && (
+        <details className="st-known-words">
+          <summary>Words you know ({knownWords.length})</summary>
+          <ul className="st-word-list">
+            {knownWords.map(([w, n]) => (
+              <li key={w}>
+                <span lang="am">{w}</span> <small>{n.tr || fidelRoman(w)}</small>
+                {n.meaning && ` · ${n.meaning}`}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </>
   );

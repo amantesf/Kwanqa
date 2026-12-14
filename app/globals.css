@@ -13454,6 +13454,18 @@ body:has(.practice-screen) {
   color: var(--text-strong);
 }
 
+/* "You know 42 Amharic words" on the Words page */
+.st-known-count {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.st-known-count strong {
+  color: var(--primary-dark);
+  font-size: 18px;
+}
+
 /* the word you tapped: its sound, meaning, and how well you know it */
 .st-panel {
   position: fixed;

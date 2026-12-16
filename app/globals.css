@@ -13478,6 +13478,26 @@ body:has(.practice-screen) {
   margin-bottom: 10px;
 }
 
+/* three dots: right answers in a row on the review card */
+.st-review-streak {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.st-review-streak span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+}
+
+.st-review-streak span.on {
+  border-color: var(--green);
+  background-color: var(--green);
+}
+
 /* the word you tapped: its sound, meaning, and how well you know it */
 .st-panel {
   position: fixed;

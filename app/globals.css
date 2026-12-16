@@ -13498,6 +13498,22 @@ body:has(.practice-screen) {
   background-color: var(--green);
 }
 
+/* keyboard hints, only for devices with a mouse */
+.st-keys kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85em;
+}
+
+@media (hover: none) {
+  .st-keys {
+    display: none;
+  }
+}
+
 /* the word you tapped: its sound, meaning, and how well you know it */
 .st-panel {
   position: fixed;

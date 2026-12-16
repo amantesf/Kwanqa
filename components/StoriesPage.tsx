@@ -387,6 +387,27 @@ function Words() {
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
   const card = learning.length ? learning[i % learning.length] : null;
+  const cardWord = card?.[0];
+
+  // Keyboard: Space shows the meaning, then ← is "Not yet" and → is "I knew it".
+  useEffect(() => {
+    if (!cardWord) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY)$/.test(el.tagName))) return;
+      if (!open && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        setOpen(true);
+      } else if (open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        reviewWord(cardWord, e.key === 'ArrowRight');
+        setOpen(false);
+        setI(n => n + 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cardWord, open]);
+
   return (
     <>
       <Link href="/stories" className="st-back">
@@ -464,6 +485,9 @@ function Words() {
               Show the meaning
             </button>
           )}
+          <p className="st-fine st-keys">
+            Keys: <kbd>Space</kbd> shows the meaning, <kbd>←</kbd> not yet, <kbd>→</kbd> I knew it
+          </p>
           <p className="st-fine">
             {learning.length} {learning.length === 1 ? 'word' : 'words'} to review ·{' '}
             <button type="button" className="st-link-btn" onClick={() => setWordStatus(card[0], 'known')}>

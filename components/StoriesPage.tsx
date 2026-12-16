@@ -386,6 +386,11 @@ function Words() {
   const knownWords = Object.entries(notes).filter(([w]) => status(w) === 'known');
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
+  const [find, setFind] = useState('');
+  const q = find.trim().toLowerCase();
+  const shownKnown = q
+    ? knownWords.filter(([w, n]) => w.includes(q) || n.tr?.toLowerCase().includes(q) || n.meaning?.toLowerCase().includes(q))
+    : knownWords;
   const card = learning.length ? learning[i % learning.length] : null;
   const cardWord = card?.[0];
 
@@ -509,8 +514,19 @@ function Words() {
       {knownWords.length > 0 && (
         <details className="st-known-words">
           <summary>Words you know ({knownWords.length})</summary>
+          {knownWords.length > 12 && (
+            <input
+              type="search"
+              className="st-known-find"
+              placeholder="Find a word, in Amharic or English"
+              aria-label="Find a word you know"
+              value={find}
+              onChange={e => setFind(e.target.value)}
+            />
+          )}
+          {q && shownKnown.length === 0 && <p className="muted">No known word matches “{find.trim()}”.</p>}
           <ul className="st-word-list">
-            {knownWords.map(([w, n]) => (
+            {shownKnown.map(([w, n]) => (
               <li key={w}>
                 <span lang="am">{w}</span> <small>{n.tr || fidelRoman(w)}</small>
                 {n.meaning && ` · ${n.meaning}`}{' '}

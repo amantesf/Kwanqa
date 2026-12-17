@@ -378,11 +378,22 @@ function MyBookReader({ id }: { id: string }) {
 // ---------------------------------------------------------------------------
 // Words: review what you're learning
 
+/** A number from a word and a seed, for a shuffled but steady order. */
+function mix(word: string, seed: number) {
+  let h = seed;
+  for (let k = 0; k < word.length; k++) h = Math.imul(h ^ word.charCodeAt(k), 2654435761);
+  return h >>> 0;
+}
+
 function Words() {
   const { user } = useAuth();
   const { status, known: knownCount } = useKnownWords();
   const notes = useWordNotes();
-  const learning = Object.entries(notes).filter(([w]) => status(w) === 'learning');
+  // a new mixed-up order each visit, so the same words don't always come first
+  const [seed] = useState(() => Math.floor(Math.random() * 1e9));
+  const learning = Object.entries(notes)
+    .filter(([w]) => status(w) === 'learning')
+    .sort(([a], [b]) => mix(a, seed) - mix(b, seed));
   const knownWords = Object.entries(notes).filter(([w]) => status(w) === 'known');
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);

@@ -519,9 +519,21 @@ function Words() {
       )}
       {learning.length > 0 && (
         <ul className="st-word-list">
-          {learning.map(([w, n]) => (
+          {learning.map(([w, n], k) => (
             <li key={w}>
-              <span lang="am">{w}</span> <small>{n.tr || fidelRoman(w)}</small>
+              <button
+                type="button"
+                className="st-word-pick"
+                aria-label={`Review ${w} now`}
+                onClick={() => {
+                  setI(k);
+                  setOpen(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                <span lang="am">{w}</span>
+              </button>{' '}
+              <small>{n.tr || fidelRoman(w)}</small>
               {n.meaning && ` · ${n.meaning}`}
             </li>
           ))}

@@ -454,6 +454,11 @@ function Words() {
         </p>
       ) : (
         <div className="st-review">
+          {i > 0 && i % learning.length === 0 && !open && (
+            <p className="st-round-done">
+              You went through all {learning.length} {learning.length === 1 ? 'word' : 'words'}. ጎበዝ! Here’s another round.
+            </p>
+          )}
           <p className="st-review-word" lang="am">
             {card[0]}
           </p>

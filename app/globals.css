@@ -13501,6 +13501,17 @@ body:has(.practice-screen) {
   font: inherit;
 }
 
+/* after a full round of review words */
+.st-round-done {
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 800;
+  text-align: center;
+}
+
 /* three dots: right answers in a row on the review card */
 .st-review-streak {
   display: flex;

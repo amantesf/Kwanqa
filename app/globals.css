@@ -13501,6 +13501,24 @@ body:has(.practice-screen) {
   font: inherit;
 }
 
+/* a learning word in the list: tap to review it now */
+.st-word-pick {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dotted var(--border);
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.st-word-pick:hover,
+.st-word-pick:focus-visible {
+  border-bottom-color: var(--green);
+  color: var(--green-dark);
+}
+
 /* after a full round of review words */
 .st-round-done {
   margin: 0 0 10px;

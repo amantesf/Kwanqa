@@ -394,7 +394,10 @@ function Words() {
   const learning = Object.entries(notes)
     .filter(([w]) => status(w) === 'learning')
     .sort(([a], [b]) => mix(a, seed) - mix(b, seed));
-  const knownWords = Object.entries(notes).filter(([w]) => status(w) === 'known');
+  // in ፊደል order, like a dictionary
+  const knownWords = Object.entries(notes)
+    .filter(([w]) => status(w) === 'known')
+    .sort(([a], [b]) => a.localeCompare(b, 'am'));
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
   const [find, setFind] = useState('');

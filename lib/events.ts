@@ -125,7 +125,11 @@ export function trackTime(): () => void {
     active = 0;
   };
   const tick = window.setInterval(() => {
-    if (document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_AFTER) return;
+    if (document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_AFTER) {
+      // they've stepped away: send what's counted now, in case the laptop sleeps
+      if (active) flush();
+      return;
+    }
     active += TICK;
     if (active >= SEND_EVERY) flush();
   }, TICK * 1000);

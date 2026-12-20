@@ -57,3 +57,18 @@ from public.climbs, jsonb_each(completed) as c(key, value)
 where c.key like 'talk:%'
 group by 1
 order by 2 desc;
+
+
+-- 5. Time on kwanqa, each learner (needs supabase/events.sql). Most time first,
+-- last 30 days. "learner" is the start of a random device id, not a name.
+select
+  left(device, 6)                                          as learner,
+  bool_or(user_id is not null)                             as has_account,
+  round(sum(seconds) / 60.0, 1)                            as minutes,
+  count(distinct (at at time zone 'utc')::date)            as days_used,
+  max(at)                                                  as last_seen
+from public.lesson_events
+where kind = 'time' and at > now() - interval '30 days'
+group by device
+order by minutes desc
+limit 100;

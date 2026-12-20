@@ -72,3 +72,15 @@ where kind = 'time' and at > now() - interval '30 days'
 group by device
 order by minutes desc
 limit 100;
+
+
+-- 6. Minutes on kwanqa each day, everyone together (last 30 days, UTC).
+select
+  (at at time zone 'utc')::date     as day,
+  count(distinct device)             as learners,
+  round(sum(seconds) / 60.0)         as minutes,
+  round(sum(seconds) / 60.0 / count(distinct device), 1) as minutes_per_learner
+from public.lesson_events
+where kind = 'time' and at > now() - interval '30 days'
+group by 1
+order by 1 desc;

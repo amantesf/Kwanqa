@@ -71,6 +71,20 @@ function minutes(m: number | null | undefined) {
   return rest ? `${h} h ${rest} min` : `${h} h`;
 }
 
+/** Saves the learners table as a CSV file, for a spreadsheet. */
+function downloadLearners(rows: NonNullable<Stats['by_learner']>, days: number) {
+  const head = 'learner,minutes,days_used,lessons_finished,has_account,on_app,last_seen';
+  const lines = rows.map(l =>
+    [l.learner, l.minutes, l.days_used, l.lessons_finished, l.with_account, l.on_app, l.last_seen].join(','),
+  );
+  const blob = new Blob([[head, ...lines].join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kwanqa-learners-${days}-days.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 /** "today", "yesterday", or "3 days ago". */
 function ago(iso: string) {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
@@ -250,7 +264,10 @@ export default function StatsView() {
             <>
               <h2 className="stats-title">Each learner</h2>
               <p className="faint small">
-                Most time first. Learners are a short random id from their device, never a name or email.
+                Most time first. Learners are a short random id from their device, never a name or email.{' '}
+                <button type="button" className="stats-link-btn" onClick={() => downloadLearners(s.by_learner!, s.days)}>
+                  Download as CSV
+                </button>
               </p>
               <div className="stats-table-wrap">
                 <table className="stats-table">

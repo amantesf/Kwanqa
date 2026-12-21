@@ -12181,6 +12181,20 @@ body:has(.practice-screen) {
   line-height: 1.7;
 }
 
+.stats-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stats-link-btn:hover {
+  text-decoration: underline;
+}
+
 /* "account" / "app" next to a learner's id */
 .stats-tag {
   display: inline-block;

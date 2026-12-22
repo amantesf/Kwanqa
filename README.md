@@ -115,11 +115,23 @@ See [`.env.example`](.env.example) for details. Never commit `.env.local`.
 Run these in the Supabase SQL editor, in this order. Each one is safe to run more than once:
 
 1. `supabase/schema.sql`: profiles, progress and reminders
-2. `supabase/events.sql`: lesson events for the team stats page
+2. `supabase/events.sql`: lesson events and time on kwanqa, for the team stats page
 3. `supabase/family.sql`: Family mode
 4. `supabase/ai-limits.sql`: daily limits on AI features
 
 `supabase/stats.sql` has read-only queries for checking how learners are doing.
+
+### Team numbers (`/stats`)
+
+Log in at [kwanqa.com/stats](https://kwanqa.com/stats) with an email listed in `STATS_EMAILS`
+(in Vercel, then redeploy). It shows, for the last 7, 30 or 90 days:
+
+- learners each day, and how many come back the next day and within a week
+- time on kwanqa: minutes today, per learner, and each learner's total (only while the page
+  is showing and in use, never with names or emails)
+- every lesson: how many start, finish or leave early, and where people give up
+
+The learners table can be downloaded as a CSV.
 
 ### Before a commit
 

@@ -12115,6 +12115,20 @@ body:has(.practice-screen) {
   color: var(--text-strong);
 }
 
+/* the daily chart's title, with the Learners / Minutes switch beside it */
+.stats-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 32px 0 12px;
+}
+
+.stats-chart-head .stats-title {
+  margin: 0;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

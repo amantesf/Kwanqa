@@ -106,6 +106,7 @@ export default function StatsView() {
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
+  const [chart, setChart] = useState<'learners' | 'minutes'>('learners');
 
   useEffect(() => {
     if (!user) return;
@@ -142,7 +143,8 @@ export default function StatsView() {
   }
 
   const s = stats;
-  const busiest = Math.max(1, ...(s?.by_day.map(d => d.learners) ?? [1]));
+  const value = (d: Stats['by_day'][number]) => (chart === 'minutes' ? (d.minutes ?? 0) : d.learners);
+  const busiest = Math.max(1, ...(s?.by_day.map(value) ?? [1]));
   // the lessons people leave most: at least 3 starts, sorted by finish rate
   const lessons = [...(s?.by_lesson ?? [])].sort((a, b) =>
     a.track === b.track ? a.camp.localeCompare(b.camp, undefined, { numeric: true }) || a.lesson - b.lesson : a.track.localeCompare(b.track),
@@ -229,20 +231,37 @@ export default function StatsView() {
             />
           </div>
 
-          <h2 className="stats-title">Learners each day</h2>
-          <div className="stats-chart" role="img" aria-label="Learners each day">
+          <div className="stats-chart-head">
+            <h2 className="stats-title">{chart === 'minutes' ? 'Minutes on kwanqa each day' : 'Learners each day'}</h2>
+            {s.time && (
+              <div className="stats-periods" role="group" aria-label="Chart">
+                {(['learners', 'minutes'] as const).map(c => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`stats-period${c === chart ? ' active' : ''}`}
+                    aria-pressed={c === chart}
+                    onClick={() => setChart(c)}
+                  >
+                    {c === 'minutes' ? 'Minutes' : 'Learners'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="stats-chart" role="img" aria-label={chart === 'minutes' ? 'Minutes each day' : 'Learners each day'}>
             {s.by_day.map(d => (
               <div
                 key={d.day}
                 className="stats-bar"
-                style={{ height: `${Math.max(2, (d.learners / busiest) * 100)}%` }}
+                style={{ height: `${Math.max(2, (value(d) / busiest) * 100)}%` }}
                 title={`${d.day}: ${d.learners} learners, ${d.started} lessons started, ${d.finished} finished${d.minutes ? `, ${minutes(d.minutes)} on kwanqa` : ''}`}
               />
             ))}
           </div>
           <div className="stats-chart-axis faint small">
             <span>{s.by_day[0]?.day}</span>
-            <span>busiest day: {busiest} learners</span>
+            <span>busiest day: {chart === 'minutes' ? minutes(busiest) : `${busiest} learners`}</span>
             <span>{s.by_day[s.by_day.length - 1]?.day}</span>
           </div>
 

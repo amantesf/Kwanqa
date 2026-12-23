@@ -20,7 +20,23 @@ type Stats = {
     new_learners_a_week_ago: number;
     came_back_within_a_week: number;
   };
-  by_day: { day: string; learners: number; started: number; finished: number }[];
+  time?: {
+    total_minutes: number;
+    learners_timed: number;
+    minutes_per_day: number | null;
+    median_minutes: number | null;
+    today_minutes: number;
+  };
+  by_learner?: {
+    learner: string;
+    with_account: boolean;
+    on_app: boolean;
+    minutes: number;
+    days_used: number;
+    lessons_finished: number;
+    last_seen: string;
+  }[];
+  by_day: { day: string; learners: number; started: number; finished: number; minutes?: number }[];
   by_lesson: {
     track: string;
     camp: string;
@@ -44,6 +60,21 @@ function lessonName(camp: string, lesson: number) {
   const title = courseContent[camp]?.sections[lesson]?.title?.replace(/^Lesson \d+\s*[–-]\s*/, '');
   const where = course ? `${course.track === 'english' ? 'English' : 'Amharic'} camp ${course.part}` : camp;
   return `${where} · lesson ${lesson + 1}${title ? `: ${title}` : ''}`;
+}
+
+/** 95 → "1 h 35 min", 4.5 → "4.5 min". */
+function minutes(m: number | null | undefined) {
+  if (m === null || m === undefined) return '–';
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const rest = Math.round(m % 60);
+  return rest ? `${h} h ${rest} min` : `${h} h`;
+}
+
+/** "today", "yesterday", or "3 days ago". */
+function ago(iso: string) {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
 function Stat({ value, label, note }: { value: string | number; label: string; note?: string }) {
@@ -146,6 +177,18 @@ export default function StatsView() {
             />
           </div>
 
+          {s.time && (
+            <>
+              <h2 className="stats-title">Time on kwanqa</h2>
+              <div className="stats-grid">
+                <Stat value={minutes(s.time.today_minutes)} label="today, everyone together" />
+                <Stat value={minutes(s.time.total_minutes)} label={`last ${s.days} days`} note={`${s.time.learners_timed} learners`} />
+                <Stat value={minutes(s.time.minutes_per_day)} label="per learner, on a day they come" />
+                <Stat value={minutes(s.time.median_minutes)} label="typical learner, whole period" note="half spent more, half less" />
+              </div>
+            </>
+          )}
+
           <h2 className="stats-title">Do they come back?</h2>
           <div className="stats-grid">
             <Stat
@@ -179,7 +222,7 @@ export default function StatsView() {
                 key={d.day}
                 className="stats-bar"
                 style={{ height: `${Math.max(2, (d.learners / busiest) * 100)}%` }}
-                title={`${d.day}: ${d.learners} learners, ${d.started} lessons started, ${d.finished} finished`}
+                title={`${d.day}: ${d.learners} learners, ${d.started} lessons started, ${d.finished} finished${d.minutes ? `, ${minutes(d.minutes)} on kwanqa` : ''}`}
               />
             ))}
           </div>
@@ -200,6 +243,43 @@ export default function StatsView() {
                   </li>
                 ))}
               </ul>
+            </>
+          )}
+
+          {s.by_learner && s.by_learner.length > 0 && (
+            <>
+              <h2 className="stats-title">Each learner</h2>
+              <p className="faint small">
+                Most time first. Learners are a short random id from their device, never a name or email.
+              </p>
+              <div className="stats-table-wrap">
+                <table className="stats-table">
+                  <thead>
+                    <tr>
+                      <th>Learner</th>
+                      <th>Time</th>
+                      <th>Days</th>
+                      <th>Lessons finished</th>
+                      <th>Last seen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.by_learner.map(l => (
+                      <tr key={l.learner + l.last_seen}>
+                        <td>
+                          <code>{l.learner}</code>
+                          {l.with_account && <span className="stats-tag">account</span>}
+                          {l.on_app && <span className="stats-tag">app</span>}
+                        </td>
+                        <td>{minutes(l.minutes)}</td>
+                        <td>{l.days_used}</td>
+                        <td>{l.lessons_finished}</td>
+                        <td>{ago(l.last_seen)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
 

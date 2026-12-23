@@ -12181,6 +12181,18 @@ body:has(.practice-screen) {
   line-height: 1.7;
 }
 
+/* "account" / "app" next to a learner's id */
+.stats-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .stats-table-wrap {
   overflow-x: auto;
   border-radius: 18px;

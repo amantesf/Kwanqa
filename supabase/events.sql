@@ -85,9 +85,51 @@ as $$
     from recent
     where kind like 'lesson_%' and not review and camp is not null
     group by track, camp, lesson
+  ),
+  -- time on the app, per device: total seconds, days used, last seen
+  per_learner as (
+    select device,
+      bool_or(user_id is not null) as with_account,
+      bool_or(platform = 'app') as on_app,
+      coalesce(sum(seconds) filter (where kind = 'time'), 0) as seconds,
+      count(distinct day) filter (where kind = 'time') as days_used,
+      count(*) filter (where kind = 'lesson_finish') as lessons_finished,
+      max(at) as last_seen
+    from recent
+    group by device
   )
   select jsonb_build_object(
     'days', days,
+    'time', jsonb_build_object(
+      'total_minutes', (select round(coalesce(sum(seconds), 0) / 60.0) from per_learner),
+      'learners_timed', (select count(*) from per_learner where seconds > 0),
+      -- the typical learner's minutes on a day they use kwanqa
+      'minutes_per_day', (
+        select round((coalesce(sum(seconds), 0) / 60.0 / nullif(sum(days_used), 0))::numeric, 1) from per_learner
+      ),
+      'median_minutes', (
+        select round((percentile_cont(0.5) within group (order by seconds) / 60.0)::numeric, 1)
+        from per_learner where seconds > 0
+      ),
+      'today_minutes', (
+        select round(coalesce(sum(seconds), 0) / 60.0) from recent
+        where kind = 'time' and day = (now() at time zone 'utc')::date
+      )
+    ),
+    -- each learner, most time first. Only a short piece of the random device id:
+    -- no names or emails.
+    'by_learner', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+        'learner', left(p.device, 6),
+        'with_account', p.with_account,
+        'on_app', p.on_app,
+        'minutes', round(p.seconds / 60.0, 1),
+        'days_used', p.days_used,
+        'lessons_finished', p.lessons_finished,
+        'last_seen', p.last_seen
+      ) order by p.seconds desc, p.last_seen desc), '[]'::jsonb)
+      from (select * from per_learner order by seconds desc, last_seen desc limit 200) p
+    ),
     'learners', jsonb_build_object(
       'today', (select count(distinct device) from recent where day = (now() at time zone 'utc')::date),
       'last_7_days', (select count(distinct device) from recent where day > (now() at time zone 'utc')::date - 7),
@@ -114,7 +156,8 @@ as $$
         'day', d.day,
         'learners', (select count(distinct device) from recent r where r.day = d.day),
         'started', (select count(*) from recent r where r.day = d.day and r.kind = 'lesson_start'),
-        'finished', (select count(*) from recent r where r.day = d.day and r.kind = 'lesson_finish')
+        'finished', (select count(*) from recent r where r.day = d.day and r.kind = 'lesson_finish'),
+        'minutes', (select round(coalesce(sum(seconds), 0) / 60.0) from recent r where r.day = d.day and r.kind = 'time')
       ) order by d.day), '[]'::jsonb)
       from (
         select (now() at time zone 'utc')::date - (days - 1) + n as day from generate_series(0, days - 1) as n

@@ -1,6 +1,6 @@
 // Learning activity for the numbers on /stats (supabase/events.sql): opening
 // the site (once a day per device), starting a lesson, finishing it, leaving
-// early. Each device makes up a random id and keeps it, so learners without an
+// early, and how long the site is in use (trackTime below). Each device makes up a random id and keeps it, so learners without an
 // account are counted too; nothing else about the learner is sent. The
 // database adds the account id itself when someone is logged in.
 //
@@ -15,7 +15,7 @@ import type { Track } from '@/lib/courses';
 const DEVICE_KEY = 'kwanqa-device';
 const VISIT_KEY = 'kwanqa-visit-day';
 
-type Kind = 'visit' | 'lesson_start' | 'lesson_finish' | 'lesson_quit';
+type Kind = 'visit' | 'lesson_start' | 'lesson_finish' | 'lesson_quit' | 'time';
 
 export type LessonEvent = {
   track?: Track;
@@ -26,6 +26,8 @@ export type LessonEvent = {
   level?: string;
   answered?: number;
   mistakes?: number;
+  /** For "time" rows: seconds of use since the last one. */
+  seconds?: number;
 };
 
 // The phone app plugs in its own Supabase client and says it's the app.
@@ -69,6 +71,7 @@ function send(kind: Kind, event: LessonEvent = {}) {
     level: event.level ?? null,
     answered: event.answered ?? null,
     mistakes: event.mistakes ?? null,
+    ...(event.seconds ? { seconds: event.seconds } : {}),
   };
   void Promise.resolve(client.from('lesson_events').insert(row)).catch(() => {});
 }
@@ -97,4 +100,50 @@ export function logLessonFinish(event: LessonEvent) {
 /** Left a lesson before finishing it, after answering `answered` questions. */
 export function logLessonQuit(event: LessonEvent) {
   send('lesson_quit', event);
+}
+
+// ---------------------------------------------------------------------------
+// Time on the app. Every few seconds, if the tab is showing and someone has
+// tapped, typed or scrolled in the last minute, those seconds count. They're
+// sent every two minutes, and when the tab is hidden or closed.
+
+const TICK = 5; // seconds
+const IDLE_AFTER = 60_000; // ms without a tap, key or scroll
+const SEND_EVERY = 120; // seconds of use
+
+/** Starts counting time on the app; returns a function that stops it. */
+export function trackTime(): () => void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return () => {};
+  let active = 0;
+  let lastInput = Date.now();
+
+  const touched = () => {
+    lastInput = Date.now();
+  };
+  const flush = () => {
+    if (active >= TICK) send('time', { seconds: Math.min(3600, active) });
+    active = 0;
+  };
+  const tick = window.setInterval(() => {
+    if (document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_AFTER) return;
+    active += TICK;
+    if (active >= SEND_EVERY) flush();
+  }, TICK * 1000);
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') flush();
+    else touched(); // coming back to the tab counts as being here
+  };
+
+  const inputs = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+  for (const name of inputs) window.addEventListener(name, touched, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', flush);
+
+  return () => {
+    flush();
+    window.clearInterval(tick);
+    for (const name of inputs) window.removeEventListener(name, touched, { capture: true });
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', flush);
+  };
 }

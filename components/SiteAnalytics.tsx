@@ -12,7 +12,7 @@
 import { useEffect } from 'react';
 import { Analytics, type BeforeSendEvent } from '@vercel/analytics/next';
 import { pageview } from '@vercel/analytics';
-import { logVisit } from '@/lib/events';
+import { logVisit, trackTime } from '@/lib/events';
 
 function readablePath(event: BeforeSendEvent): BeforeSendEvent | null {
   try {
@@ -41,6 +41,8 @@ function readablePath(event: BeforeSendEvent): BeforeSendEvent | null {
 export default function SiteAnalytics() {
   // and our own count of learners coming back (lib/events.ts), once a day
   useEffect(() => logVisit(), []);
+  // and how many minutes the site is in use
+  useEffect(() => trackTime(), []);
   return <Analytics beforeSend={readablePath} />;
 }
 

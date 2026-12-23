@@ -2,7 +2,9 @@
 -- SQL editor (Dashboard → SQL Editor → paste → Run). Safe to run more than once.
 --
 -- One row each time someone opens the site (once a day per device), starts a
--- lesson, finishes it, or leaves it early. "device" is a random id the browser
+-- lesson, finishes it, or leaves it early, plus "time" rows: how many seconds
+-- the site was open and in use (sent every couple of minutes, never while the
+-- tab is hidden or nobody has touched it for a minute). "device" is a random id the browser
 -- makes up and keeps, so learners without an account are counted too; no
 -- names, emails or IP addresses are stored. Logged-in learners' rows also get
 -- their account id, so we can tell how many learners have accounts.
@@ -15,7 +17,7 @@ create table if not exists public.lesson_events (
   at timestamptz not null default now(),
   device text not null check (length(device) between 8 and 64),
   user_id uuid default auth.uid() references auth.users (id) on delete set null,
-  kind text not null check (kind in ('visit', 'lesson_start', 'lesson_finish', 'lesson_quit')),
+  kind text not null check (kind in ('visit', 'lesson_start', 'lesson_finish', 'lesson_quit', 'time')),
   platform text not null default 'web' check (platform in ('web', 'app')),
   track text check (track in ('amharic', 'english')),
   camp text check (length(camp) <= 80),
@@ -25,8 +27,16 @@ create table if not exists public.lesson_events (
   level text check (length(level) <= 30),
   -- for finishes and early exits: questions answered right, and mistakes made
   answered integer check (answered between 0 and 1000),
-  mistakes integer check (mistakes between 0 and 1000)
+  mistakes integer check (mistakes between 0 and 1000),
+  -- for "time" rows: seconds of use since the last one
+  seconds integer check (seconds between 1 and 3600)
 );
+
+-- Tables made before time on the app was counted: add it.
+alter table public.lesson_events add column if not exists seconds integer check (seconds between 1 and 3600);
+alter table public.lesson_events drop constraint if exists lesson_events_kind_check;
+alter table public.lesson_events add constraint lesson_events_kind_check
+  check (kind in ('visit', 'lesson_start', 'lesson_finish', 'lesson_quit', 'time'));
 
 create index if not exists lesson_events_at on public.lesson_events (at);
 create index if not exists lesson_events_device on public.lesson_events (device, at);

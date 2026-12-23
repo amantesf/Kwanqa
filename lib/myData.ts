@@ -21,7 +21,7 @@ export async function myData(user: User) {
     : null;
   const events = await db
     .from('lesson_events')
-    .select('at, kind, platform, track, camp, lesson, review, level, answered, mistakes')
+    .select('at, kind, platform, track, camp, lesson, review, level, answered, mistakes, seconds')
     .eq('user_id', user.id)
     .order('at', { ascending: false })
     .limit(5000);

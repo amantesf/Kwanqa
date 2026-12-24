@@ -193,6 +193,12 @@ export default function StatsView() {
             />
           </div>
 
+          {!s.time && (
+            <p className="faint small">
+              Time on kwanqa will show here once <code>supabase/events.sql</code> is run again in the Supabase SQL
+              editor.
+            </p>
+          )}
           {s.time && (
             <>
               <h2 className="stats-title">Time on kwanqa</h2>

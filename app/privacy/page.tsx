@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT = 'kwanqa.team@gmail.com';
-const UPDATED = 'November 24, 2026';
+const UPDATED = 'December 23, 2026';
 
 // Plain-language privacy policy. Keep it in step with what the site actually
 // collects, and have it reviewed by a lawyer before a public launch.
@@ -62,9 +62,10 @@ export default function PrivacyPage() {
                 <strong>Lesson activity:</strong> when you open kwanqa (once a day), start a lesson,
                 finish it, or leave it early, we save that event with the lesson, your level from the
                 survey, how many questions you answered, and whether you’re on the website or the
-                app. Each device gets a random ID, kept in your browser, so we can count how many
+                app. We also count how many minutes you spend on kwanqa (only while the page is
+                showing and you’ve used it in the last minute), so we know how long people learn. Each device gets a random ID, kept in your browser, so we can count how many
                 people come back; it isn’t linked to your name or email. If you’re logged in, the event
-                is also linked to your account. Only the kwanqa team sees these, as totals.
+                is also linked to your account. Only the kwanqa team sees these, as totals and per-device summaries without names or emails.
               </li>
               <li>
                 <strong>Your voice, in Talk with Walia:</strong> when you tap the microphone, your

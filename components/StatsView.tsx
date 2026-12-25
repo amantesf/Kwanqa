@@ -313,6 +313,12 @@ export default function StatsView() {
             </>
           )}
 
+          {s.time && s.by_learner?.length === 0 && (
+            <>
+              <h2 className="stats-title">Each learner</h2>
+              <p className="faint">No learners in this period yet. It fills in as people use kwanqa.</p>
+            </>
+          )}
           {s.by_learner && s.by_learner.length > 0 && (
             <>
               <h2 className="stats-title">Each learner</h2>

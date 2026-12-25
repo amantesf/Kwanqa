@@ -134,6 +134,7 @@ as $$
     ),
     'learners', jsonb_build_object(
       'today', (select count(distinct device) from recent where day = (now() at time zone 'utc')::date),
+      'new_today', (select count(*) from firsts where first_day = (now() at time zone 'utc')::date),
       'last_7_days', (select count(distinct device) from recent where day > (now() at time zone 'utc')::date - 7),
       'in_period', (select count(distinct device) from recent),
       'with_account', (select count(distinct device) from recent where user_id is not null),

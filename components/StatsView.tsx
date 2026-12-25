@@ -88,7 +88,7 @@ function downloadLearners(rows: NonNullable<Stats['by_learner']>, days: number) 
   const blob = new Blob([[head, ...lines].join('\n')], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `kwanqa-learners-${days}-days.csv`;
+  a.download = `kwanqa-learners-${days}-days-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

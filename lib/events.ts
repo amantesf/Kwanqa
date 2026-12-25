@@ -124,8 +124,10 @@ export function trackTime(): () => void {
     if (active >= TICK) send('time', { seconds: Math.min(3600, active) });
     active = 0;
   };
+  // The team's own numbers page isn't learning: don't count time spent there.
+  const notLearning = () => window.location.pathname.startsWith('/stats');
   const tick = window.setInterval(() => {
-    if (document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_AFTER) {
+    if (document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_AFTER || notLearning()) {
       // they've stepped away: send what's counted now, in case the laptop sleeps
       if (active) flush();
       return;

@@ -12,7 +12,7 @@ import { courseCatalog, courseContent } from '@/lib/courses';
 
 type Stats = {
   days: number;
-  learners: { today: number; last_7_days: number; in_period: number; with_account: number; on_app: number };
+  learners: { today: number; new_today?: number; last_7_days: number; in_period: number; with_account: number; on_app: number };
   lessons: { started: number; finished: number; quit: number; reviews_finished: number; learners_who_finished_one: number };
   coming_back: {
     new_learners: number;
@@ -192,7 +192,11 @@ export default function StatsView() {
         <>
           <h2 className="stats-title">Learners</h2>
           <div className="stats-grid">
-            <Stat value={s.learners.today} label="today" />
+            <Stat
+              value={s.learners.today}
+              label="today"
+              note={s.learners.new_today !== undefined ? `${s.learners.new_today} new` : undefined}
+            />
             <Stat value={s.learners.last_7_days} label="last 7 days" />
             <Stat value={s.learners.in_period} label={`last ${s.days} days`} />
             <Stat

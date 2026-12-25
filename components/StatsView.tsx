@@ -331,6 +331,7 @@ export default function StatsView() {
                 <button type="button" className="stats-link-btn" onClick={() => downloadLearners(learners, s.days)}>
                   Download as CSV
                 </button>
+                {s.by_learner.length >= 200 && ' Showing the 200 learners with the most time.'}
               </p>
               <div className="stats-table-wrap">
                 <table className="stats-table">

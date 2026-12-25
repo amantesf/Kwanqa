@@ -289,7 +289,12 @@ export default function ProverbsPage() {
           </div>
 
           <div className="pv-filters" role="group" aria-label="Themes">
-            <button type="button" className={`pv-filter${theme === 'all' ? ' active' : ''}`} onClick={() => setTheme('all')}>
+            <button
+              type="button"
+              className={`pv-filter${theme === 'all' ? ' active' : ''}`}
+              aria-pressed={theme === 'all'}
+              onClick={() => setTheme('all')}
+            >
               All
             </button>
             {(Object.keys(THEMES) as Theme[]).map(t => (
@@ -297,6 +302,7 @@ export default function ProverbsPage() {
                 key={t}
                 type="button"
                 className={`pv-filter${theme === t ? ' active' : ''}`}
+                aria-pressed={theme === t}
                 style={themeStyle(t)}
                 onClick={() => setTheme(theme === t ? 'all' : t)}
               >

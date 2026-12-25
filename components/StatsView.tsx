@@ -244,6 +244,7 @@ export default function StatsView() {
             <Stat value={s.lessons.started} label="started" />
             <Stat value={s.lessons.finished} label="finished" note={`${share(s.lessons.finished, s.lessons.started)} of the ones started`} />
             <Stat value={s.lessons.quit} label="left early" note="pressed ✕ before the end" />
+            <Stat value={s.lessons.reviews_finished} label="mistake reviews finished" />
             <Stat
               value={s.lessons.learners_who_finished_one}
               label="learners finished one"

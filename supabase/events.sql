@@ -40,6 +40,8 @@ alter table public.lesson_events add constraint lesson_events_kind_check
 
 create index if not exists lesson_events_at on public.lesson_events (at);
 create index if not exists lesson_events_device on public.lesson_events (device, at);
+-- time on kwanqa adds up "time" rows only
+create index if not exists lesson_events_time on public.lesson_events (at) where kind = 'time';
 
 alter table public.lesson_events enable row level security;
 

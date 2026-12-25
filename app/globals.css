@@ -12195,6 +12195,21 @@ body:has(.practice-screen) {
   line-height: 1.7;
 }
 
+/* table headings you can tap to sort by */
+.stats-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats-sort:hover,
+.stats-sort:focus-visible {
+  color: var(--text-strong);
+}
+
 .stats-updated {
   margin: 0 0 0 auto;
 }

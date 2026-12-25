@@ -40,6 +40,10 @@ export async function myData(user: User) {
     progress: climb.data ?? null,
     reminder_emails: reminders.data ?? null,
     lesson_activity: events.data ?? [],
+    // all the "time" rows above, added up
+    minutes_on_kwanqa: Math.round(
+      (events.data ?? []).reduce((sum, e) => sum + (e.kind === 'time' ? (e.seconds ?? 0) : 0), 0) / 60,
+    ),
     // the words you marked as learning or known in Stories, with your notes
     stories_words: marked.data ?? null,
     // how many word lookups, Talk answers and recordings you used each day

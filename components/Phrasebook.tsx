@@ -163,6 +163,21 @@ export default function Phrasebook() {
           </Link>
         </section>
       ))}
+
+      <nav className="phrasebook-camps" aria-label="Other camps">
+        {campIdx > 0 ? (
+          <Link href={`/phrasebook?track=${track}&camp=${courses[campIdx - 1].slug}`} className="link">
+            ← Camp {campIdx}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {campIdx < courses.length - 1 && (
+          <Link href={`/phrasebook?track=${track}&camp=${courses[campIdx + 1].slug}`} className="link">
+            Camp {campIdx + 2} →
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }

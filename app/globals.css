@@ -4102,6 +4102,14 @@ a.user-avatar:hover {
   gap: 12px 20px;
 }
 
+/* links to the camps before and after, at the bottom */
+.phrasebook-camps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 28px;
+  font-weight: 800;
+}
+
 .phrasebook-show-all {
   padding: 0;
   border: 0;

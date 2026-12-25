@@ -15,6 +15,15 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
+    title: 'Culture',
+    links: [
+      { href: '/phrasebook', label: 'Phrasebook' },
+      { href: '/proverbs', label: 'Proverbs' },
+      { href: '/merkato', label: 'Merkato market game' },
+      { href: '/passport', label: 'Your passport' },
+    ],
+  },
+  {
     title: 'About us',
     links: [
       { href: '/about', label: 'Our story' },

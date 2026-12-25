@@ -39,6 +39,10 @@ export default function Phrasebook() {
     setRevealed(new Set());
   }
 
+  function revealAll() {
+    setRevealed(new Set(course.sections.flatMap((lesson, li) => (lesson.phrases ?? []).map((_, pi) => `${li}-${pi}`))));
+  }
+
   function reveal(key: string) {
     setRevealed(prev => new Set(prev).add(key));
   }
@@ -77,6 +81,14 @@ export default function Phrasebook() {
           {quiz && (
             <span className="small muted" role="status">
               {revealed.size} of {total} checked
+              {revealed.size < total && (
+                <>
+                  {' · '}
+                  <button type="button" className="phrasebook-show-all" onClick={revealAll}>
+                    Show all
+                  </button>
+                </>
+              )}
             </span>
           )}
         </div>

@@ -4102,6 +4102,16 @@ a.user-avatar:hover {
   gap: 12px 20px;
 }
 
+.phrasebook-show-all {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* "Quiz me" and how many phrases you've checked */
 .phrasebook-quiz {
   display: flex;

@@ -287,7 +287,7 @@ export default function StatsView() {
             {s.by_day.map(d => (
               <div
                 key={d.day}
-                className="stats-bar"
+                className={`stats-bar${d.day === s.by_day[s.by_day.length - 1]?.day ? ' today' : ''}`}
                 style={{ height: `${Math.max(2, (value(d) / busiest) * 100)}%` }}
                 title={`${d.day}: ${d.learners} learners, ${d.started} lessons started, ${d.finished} finished${d.minutes ? `, ${minutes(d.minutes)} on kwanqa` : ''}`}
               />

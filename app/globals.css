@@ -12182,6 +12182,11 @@ body:has(.practice-screen) {
   background: var(--primary);
 }
 
+/* today's bar, still filling up */
+.stats-bar.today {
+  opacity: 0.6;
+}
+
 .stats-chart-axis {
   display: flex;
   justify-content: space-between;

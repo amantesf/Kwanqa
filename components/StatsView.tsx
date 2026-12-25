@@ -50,6 +50,14 @@ type Stats = {
 
 const PERIODS = [7, 30, 90];
 
+type LearnerSort = 'minutes' | 'days_used' | 'lessons_finished' | 'last_seen';
+const LEARNER_COLUMNS: { key: LearnerSort; label: string }[] = [
+  { key: 'minutes', label: 'Time' },
+  { key: 'days_used', label: 'Days' },
+  { key: 'lessons_finished', label: 'Lessons finished' },
+  { key: 'last_seen', label: 'Last seen' },
+];
+
 /** "12 of 40 (30%)", or a dash when there's nothing to divide by yet. */
 function share(part: number, whole: number) {
   return whole ? `${Math.round((part / whole) * 100)}%` : '–';
@@ -108,6 +116,7 @@ export default function StatsView() {
   const [error, setError] = useState('');
   const [chart, setChart] = useState<'learners' | 'minutes'>('learners');
   const [reload, setReload] = useState(0);
+  const [sortBy, setSortBy] = useState<LearnerSort>('minutes');
   const [updated, setUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -308,7 +317,7 @@ export default function StatsView() {
             <>
               <h2 className="stats-title">Each learner</h2>
               <p className="faint small">
-                Most time first. Learners are a short random id from their device, never a name or email.{' '}
+                Tap a column to sort by it. Learners are a short random id from their device, never a name or email.{' '}
                 <button type="button" className="stats-link-btn" onClick={() => downloadLearners(s.by_learner!, s.days)}>
                   Download as CSV
                 </button>
@@ -318,14 +327,20 @@ export default function StatsView() {
                   <thead>
                     <tr>
                       <th>Learner</th>
-                      <th>Time</th>
-                      <th>Days</th>
-                      <th>Lessons finished</th>
-                      <th>Last seen</th>
+                      {LEARNER_COLUMNS.map(c => (
+                        <th key={c.key} aria-sort={sortBy === c.key ? 'descending' : undefined}>
+                          <button type="button" className="stats-sort" onClick={() => setSortBy(c.key)}>
+                            {c.label}
+                            {sortBy === c.key && ' ↓'}
+                          </button>
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {s.by_learner.map(l => (
+                    {[...s.by_learner]
+                      .sort((a, b) => (sortBy === 'last_seen' ? b.last_seen.localeCompare(a.last_seen) : b[sortBy] - a[sortBy]))
+                      .map(l => (
                       <tr key={l.learner + l.last_seen}>
                         <td>
                           <code>{l.learner}</code>

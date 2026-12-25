@@ -276,7 +276,10 @@ export default function ProverbsPage() {
         <section className="pv-collection" aria-label="All proverbs">
           <div className="pv-collection-head">
             <h2 className="h3">
-              The whole collection <span className="pv-count">{proverbs.length}</span>
+              The whole collection{' '}
+              <span className="pv-count">
+                {shown.length === proverbs.length ? proverbs.length : `${shown.length} of ${proverbs.length}`}
+              </span>
             </h2>
             <input
               type="search"

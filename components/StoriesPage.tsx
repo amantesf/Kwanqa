@@ -466,7 +466,7 @@ function Words() {
           <p className="st-review-word" lang="am">
             {card[0]} <SayButton text={card[0]} track="amharic" className="st-review-say" />
           </p>
-          <p className="st-review-streak" aria-label={`${card[1].streak ?? 0} of 3 right in a row`}>
+          <p className="st-review-streak" role="img" aria-label={`${card[1].streak ?? 0} of 3 right in a row`}>
             {[0, 1, 2].map(k => (
               <span key={k} className={k < (card[1].streak ?? 0) ? 'on' : undefined} />
             ))}

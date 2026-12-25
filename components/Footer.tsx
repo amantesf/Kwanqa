@@ -29,6 +29,7 @@ const FOOTER_COLUMNS = [
       { href: '/about', label: 'Our story' },
       { href: '/values', label: 'Values' },
       { href: '/privacy', label: 'Privacy policy' },
+      { href: 'mailto:kwanqa.team@gmail.com', label: 'Contact us' },
     ],
   },
   {

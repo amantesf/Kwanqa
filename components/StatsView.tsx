@@ -155,6 +155,10 @@ export default function StatsView() {
   }
 
   const s = stats;
+  // the learners table, in the order picked by tapping a column
+  const learners = [...(s?.by_learner ?? [])].sort((a, b) =>
+    sortBy === 'last_seen' ? b.last_seen.localeCompare(a.last_seen) : b[sortBy] - a[sortBy],
+  );
   const value = (d: Stats['by_day'][number]) => (chart === 'minutes' ? (d.minutes ?? 0) : d.learners);
   const busiest = Math.max(1, ...(s?.by_day.map(value) ?? [1]));
   // the lessons people leave most: at least 3 starts, sorted by finish rate
@@ -324,7 +328,7 @@ export default function StatsView() {
               <h2 className="stats-title">Each learner</h2>
               <p className="faint small">
                 Tap a column to sort by it. Learners are a short random id from their device, never a name or email.{' '}
-                <button type="button" className="stats-link-btn" onClick={() => downloadLearners(s.by_learner!, s.days)}>
+                <button type="button" className="stats-link-btn" onClick={() => downloadLearners(learners, s.days)}>
                   Download as CSV
                 </button>
               </p>
@@ -344,9 +348,7 @@ export default function StatsView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {[...s.by_learner]
-                      .sort((a, b) => (sortBy === 'last_seen' ? b.last_seen.localeCompare(a.last_seen) : b[sortBy] - a[sortBy]))
-                      .map(l => (
+                    {learners.map(l => (
                       <tr key={l.learner + l.last_seen}>
                         <td>
                           <code>{l.learner}</code>

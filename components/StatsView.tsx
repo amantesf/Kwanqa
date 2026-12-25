@@ -200,6 +200,11 @@ export default function StatsView() {
               label="with an account"
               note={`${share(s.learners.with_account, s.learners.in_period)} of learners`}
             />
+            <Stat
+              value={s.learners.on_app}
+              label="on the phone app"
+              note={`${share(s.learners.on_app, s.learners.in_period)} of learners`}
+            />
           </div>
 
           {!s.time && (

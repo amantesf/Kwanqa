@@ -89,8 +89,15 @@ function Progress({ words }: { words: string[] }) {
   const known = words.filter(w => status(w) === 'known').length;
   const pct = words.length ? Math.round((known / words.length) * 100) : 0;
   return (
-    <span className="st-progress" aria-label={`${pct}% of its words known`}>
-      <span className="st-progress-bar">
+    <span className="st-progress">
+      <span
+        className="st-progress-bar"
+        role="progressbar"
+        aria-label="Words known in this story"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         <span style={{ width: `${pct}%` }} />
       </span>
       {pct}% known

@@ -69,10 +69,16 @@ function KnownCount() {
       <p className="st-count">
         <strong>{known}</strong> {known === 1 ? 'word' : 'words'} known
       </p>
-      {learning > 0 && (
+      {learning > 0 ? (
         <Link href="/stories/words" className="st-review-link">
           Review {learning} {learning === 1 ? 'word' : 'words'} you’re learning →
         </Link>
+      ) : (
+        known > 0 && (
+          <Link href="/stories/words" className="st-review-link">
+            See the words you know →
+          </Link>
+        )
       )}
     </div>
   );

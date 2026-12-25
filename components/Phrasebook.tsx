@@ -18,7 +18,8 @@ export default function Phrasebook() {
   const climb = useClimb();
   const profile = useProfile();
   const [quiz, setQuiz] = useState(false);
-  const [revealed, setRevealed] = useState<Set<string>>(new Set());
+  // phrases checked in the quiz, for one camp: another camp starts fresh
+  const [checked, setChecked] = useState<{ camp: string; keys: Set<string> }>({ camp: '', keys: new Set() });
 
   const param = params.get('track');
   const track: Track = profile?.track ?? (param === 'english' || param === 'amharic' ? param : 'amharic');
@@ -32,6 +33,12 @@ export default function Phrasebook() {
     courses[courses.length - 1];
   const campIdx = courses.indexOf(camp);
   const course = courseContent[camp.slug];
+  const revealed = checked.camp === camp.slug ? checked.keys : new Set<string>();
+  const setRevealed = (update: Set<string> | ((prev: Set<string>) => Set<string>)) =>
+    setChecked(prev => {
+      const before = prev.camp === camp.slug ? prev.keys : new Set<string>();
+      return { camp: camp.slug, keys: typeof update === 'function' ? update(before) : update };
+    });
   const total = course.sections.reduce((n, lesson) => n + (lesson.phrases?.length ?? 0), 0);
 
   function toggleQuiz(on: boolean) {

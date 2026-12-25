@@ -422,7 +422,7 @@ function Words() {
   const card = learning.length ? learning[i % learning.length] : null;
   const cardWord = card?.[0];
 
-  // Keyboard: Space shows the meaning, then ← is "Not yet" and → is "I knew it".
+  // Keyboard: Space shows the meaning (Esc hides it), then ← is "Not yet" and → is "I knew it".
   useEffect(() => {
     if (!cardWord) return;
     const onKey = (e: KeyboardEvent) => {
@@ -431,6 +431,8 @@ function Words() {
       if (!open && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         setOpen(true);
+      } else if (open && e.key === 'Escape') {
+        setOpen(false);
       } else if (open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         reviewWord(cardWord, e.key === 'ArrowRight');
         setOpen(false);
@@ -524,7 +526,7 @@ function Words() {
             </button>
           )}
           <p className="st-fine st-keys">
-            Keys: <kbd>Space</kbd> shows the meaning, <kbd>←</kbd> not yet, <kbd>→</kbd> I knew it
+            Keys: <kbd>Space</kbd> shows the meaning, <kbd>←</kbd> not yet, <kbd>→</kbd> I knew it, <kbd>Esc</kbd> hides it again
           </p>
           <p className="st-fine">
             {learning.length} {learning.length === 1 ? 'word' : 'words'} to review ·{' '}

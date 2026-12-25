@@ -32,6 +32,7 @@ export default function Phrasebook() {
     courses[courses.length - 1];
   const campIdx = courses.indexOf(camp);
   const course = courseContent[camp.slug];
+  const total = course.sections.reduce((n, lesson) => n + (lesson.phrases?.length ?? 0), 0);
 
   function toggleQuiz(on: boolean) {
     setQuiz(on);
@@ -68,10 +69,17 @@ export default function Phrasebook() {
               : 'Every phrase from this camp in one place. Say each one out loud, and use the transliteration as a bridge, not a crutch.'}
           </p>
         </div>
-        <label className="toggle">
-          <input type="checkbox" checked={quiz} onChange={e => toggleQuiz(e.target.checked)} />
-          Quiz me
-        </label>
+        <div className="phrasebook-quiz">
+          <label className="toggle">
+            <input type="checkbox" checked={quiz} onChange={e => toggleQuiz(e.target.checked)} />
+            Quiz me
+          </label>
+          {quiz && (
+            <span className="small muted" role="status">
+              {revealed.size} of {total} checked
+            </span>
+          )}
+        </div>
       </div>
 
       {course.sections.map((lesson, li) => (

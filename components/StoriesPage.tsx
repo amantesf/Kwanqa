@@ -459,7 +459,7 @@ function Words() {
       ) : (
         <div className="st-review">
           {i > 0 && i % learning.length === 0 && !open && (
-            <p className="st-round-done">
+            <p className="st-round-done" role="status">
               You went through all {learning.length} {learning.length === 1 ? 'word' : 'words'}. ጎበዝ! Here’s another round.
             </p>
           )}

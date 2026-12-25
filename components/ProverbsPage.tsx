@@ -320,7 +320,22 @@ export default function ProverbsPage() {
               <FlipCard key={p.id} proverb={p} />
             ))}
           </ul>
-          {shown.length === 0 && <p className="muted pv-empty">No proverbs match that. Try “water” or “lion”.</p>}
+          {shown.length === 0 && (
+            <p className="muted pv-empty">
+              No proverbs match that. Try “water” or “lion”, or{' '}
+              <button
+                type="button"
+                className="pv-clear"
+                onClick={() => {
+                  setQuery('');
+                  setTheme('all');
+                }}
+              >
+                see them all
+              </button>
+              .
+            </p>
+          )}
         </section>
       </div>
     </main>

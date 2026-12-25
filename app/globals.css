@@ -9512,6 +9512,16 @@ body:has(.practice-screen) {
   margin: 0;
 }
 
+.pv-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 @keyframes pv-pop {
   50% {
     transform: scale(1.04);

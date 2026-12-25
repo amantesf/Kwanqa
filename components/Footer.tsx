@@ -10,6 +10,8 @@ const FOOTER_COLUMNS = [
       { href: '/fidel', label: 'The ፊደል alphabet' },
       { href: '/abc', label: 'The English ABC' },
       { href: '/holidays', label: 'Ethiopian holidays' },
+      { href: '/stories', label: 'Stories' },
+      { href: '/talk', label: 'Talk with Walia' },
     ],
   },
   {

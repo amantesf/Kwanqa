@@ -107,6 +107,8 @@ export default function StatsView() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
   const [chart, setChart] = useState<'learners' | 'minutes'>('learners');
+  const [reload, setReload] = useState(0);
+  const [updated, setUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -119,6 +121,7 @@ export default function StatsView() {
         if (!alive) return;
         if (res.ok) {
           setStats(body);
+          setUpdated(new Date());
           setError('');
         } else setError(body.error ?? 'Couldn’t load the numbers.');
       } catch {
@@ -128,7 +131,7 @@ export default function StatsView() {
     return () => {
       alive = false;
     };
-  }, [user, days]);
+  }, [user, days, reload]);
 
   if (loading) return <main className="container stats-page" />;
   if (!user) {
@@ -161,6 +164,12 @@ export default function StatsView() {
           <h1 className="h2">kwanqa numbers</h1>
           <p className="faint">Everyone who uses the site, with or without an account. Days are in UTC.</p>
         </div>
+        <p className="faint small stats-updated">
+          {updated && `Updated ${updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · `}
+          <button type="button" className="stats-link-btn" onClick={() => setReload(n => n + 1)}>
+            Refresh
+          </button>
+        </p>
         <div className="stats-periods" role="group" aria-label="Period">
           {PERIODS.map(p => (
             <button

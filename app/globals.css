@@ -12195,6 +12195,10 @@ body:has(.practice-screen) {
   line-height: 1.7;
 }
 
+.stats-updated {
+  margin: 0 0 0 auto;
+}
+
 .stats-link-btn {
   padding: 0;
   border: 0;

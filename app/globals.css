@@ -13562,6 +13562,11 @@ body:has(.practice-screen) {
   text-align: center;
 }
 
+.st-review-say {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 /* three dots: right answers in a row on the review card */
 .st-review-streak {
   display: flex;

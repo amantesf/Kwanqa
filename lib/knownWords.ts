@@ -97,9 +97,32 @@ export type WordNote = {
   tr: string;
   /** The sentence the word was met in. */
   sentence?: string;
-  /** Right answers in a row in review; three makes it known. */
+  /** Right answers in a row in review, each on a later day; three makes it known. */
   streak?: number;
+  /** The day it's next up for review (YYYY-MM-DD, the learner's own calendar). */
+  due?: string;
 };
+
+/** Days until a word comes back after 1 and 2 right answers in a row. */
+const COME_BACK_AFTER = [1, 3];
+
+/** Today on the learner's own calendar, as YYYY-MM-DD. */
+export function localDay(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addDays(day: string, days: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return localDay(new Date(y, m - 1, d + days));
+}
+
+/** Whether a learning word is up for review today (a word never reviewed always is). */
+export function isDue(note: WordNote | undefined, today = localDay()): boolean {
+  return !note?.due || note.due <= today;
+}
 
 const NOTES_KEY = 'kwanqa-word-notes';
 const MAX_NOTES = 3000;
@@ -160,12 +183,21 @@ export function clearWords() {
   listeners.forEach(l => l());
 }
 
-/** A review answer: three right in a row makes a word known; a miss starts over. */
-export function reviewWord(word: string, right: boolean) {
+/**
+ * A review answer, spaced out like flashcards: right once and the word comes
+ * back tomorrow, right again and it comes back in three days, right a third
+ * time and it's known. A miss starts over, and the word stays up for today.
+ *
+ * `extra` is practice beyond what's due: a miss still counts, but a right
+ * answer doesn't move the word along, so cramming can't skip the waiting.
+ */
+export function reviewWord(word: string, right: boolean, { extra = false } = {}) {
   const notes = parse(readNotesRaw()) as unknown as Record<string, WordNote>;
   const note = notes[word];
-  const streak = right ? (note?.streak ?? 0) + 1 : 0;
-  if (note) notes[word] = { ...note, streak };
+  if (!note || (right && extra)) return;
+  const today = localDay();
+  const streak = right ? (note.streak ?? 0) + 1 : 0;
+  notes[word] = { ...note, streak, due: right && streak <= COME_BACK_AFTER.length ? addDays(today, COME_BACK_AFTER[streak - 1]) : today };
   writeNotes(notes);
   if (right && streak >= 3) setWordStatus(word, 'known');
 }

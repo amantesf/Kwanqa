@@ -16,7 +16,7 @@ import Reader, { tokenize, type ReaderPage } from '@/components/Reader';
 import { amharicAudio } from '@/lib/amharicAudio';
 import SayButton from '@/components/SayButton';
 import { fidelRoman } from '@/lib/fidelRoman';
-import { reviewWord, setWordNote, setWordStatus, useKnownWords, useWordNotes } from '@/lib/knownWords';
+import { isDue, localDay, reviewWord, setWordNote, setWordStatus, useKnownWords, useWordNotes } from '@/lib/knownWords';
 import { LEVEL_NAMES, LIBRARY, cleanWord, libraryBook, licenseUrl, splitSentences, type LibraryBook } from '@/lib/library';
 import { amharicShare, bookPages, deleteBook, getBook, newBookId, saveBook, useMyBooks, type MyBook } from '@/lib/myBooks';
 import { useProfile } from '@/lib/profile';
@@ -419,8 +419,21 @@ function Words() {
   const shownKnown = q
     ? knownWords.filter(([w, n]) => w.includes(q) || n.tr?.toLowerCase().includes(q) || n.meaning?.toLowerCase().includes(q))
     : knownWords;
-  const card = learning.length ? learning[i % learning.length] : null;
+  // Only the words that are up today; "extra" practice goes through all of them.
+  const [extra, setExtra] = useState(false);
+  const today = localDay();
+  const due = learning.filter(([, n]) => isDue(n, today));
+  const queue = extra ? learning : due;
+  const card = queue.length ? queue[i % queue.length] : null;
   const cardWord = card?.[0];
+
+  function answer(word: string, right: boolean) {
+    reviewWord(word, right, { extra });
+    setOpen(false);
+    // A right answer on a due word takes it off today's list, so the next word
+    // slides into its place: only move on when the list stays the same.
+    if (!right || extra) setI(n => n + 1);
+  }
 
   // Keyboard: Space shows the meaning (Esc hides it), then ← is "Not yet" and → is "I knew it".
   useEffect(() => {
@@ -434,14 +447,15 @@ function Words() {
       } else if (open && e.key === 'Escape') {
         setOpen(false);
       } else if (open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-        reviewWord(cardWord, e.key === 'ArrowRight');
+        const right = e.key === 'ArrowRight';
+        reviewWord(cardWord, right, { extra });
         setOpen(false);
-        setI(n => n + 1);
+        if (!right || extra) setI(n => n + 1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cardWord, open]);
+  }, [cardWord, open, extra]);
 
   return (
     <>
@@ -466,16 +480,18 @@ function Words() {
           )}
         </p>
       </header>
-      {!card ? (
+      {!card && learning.length > 0 ? (
+        <p className="muted">Nothing left to review today. Your words come back on the days they’re due.</p>
+      ) : !card ? (
         <p className="muted">
           No words to review yet. In any <Link href="/stories">story</Link>, tap a word and mark it{' '}
           <strong>Learning</strong>.
         </p>
       ) : (
         <div className="st-review">
-          {i > 0 && i % learning.length === 0 && !open && (
+          {extra && i > 0 && i % queue.length === 0 && !open && (
             <p className="st-round-done" role="status">
-              You went through all {learning.length} {learning.length === 1 ? 'word' : 'words'}. ጎበዝ! Here’s another round.
+              You went through all {queue.length} {queue.length === 1 ? 'word' : 'words'}. ጎበዝ! Here’s another round.
             </p>
           )}
           <p className="st-review-word" lang="am">
@@ -499,22 +515,14 @@ function Words() {
                 <button
                   type="button"
                   className="st-status-btn"
-                  onClick={() => {
-                    reviewWord(card[0], false);
-                    setOpen(false);
-                    setI(n => n + 1);
-                  }}
+                  onClick={() => answer(card[0], false)}
                 >
                   Not yet
                 </button>
                 <button
                   type="button"
                   className="st-status-btn st-known on"
-                  onClick={() => {
-                    reviewWord(card[0], true);
-                    setOpen(false);
-                    setI(n => n + 1);
-                  }}
+                  onClick={() => answer(card[0], true)}
                 >
                   I knew it
                 </button>
@@ -529,7 +537,7 @@ function Words() {
             Keys: <kbd>Space</kbd> shows the meaning, <kbd>←</kbd> not yet, <kbd>→</kbd> I knew it, <kbd>Esc</kbd> hides it again
           </p>
           <p className="st-fine">
-            {learning.length} {learning.length === 1 ? 'word' : 'words'} to review ·{' '}
+            {queue.length} {queue.length === 1 ? 'word' : 'words'} {extra ? 'to practise' : 'left for today'} ·{' '}
             <button type="button" className="st-link-btn" onClick={() => setWordStatus(card[0], 'known')}>
               I know this one already
             </button>
@@ -545,7 +553,13 @@ function Words() {
                 className="st-word-pick"
                 aria-label={`Review ${w} now`}
                 onClick={() => {
-                  setI(k);
+                  // a word that isn't up today can still be practised
+                  const inQueue = queue.findIndex(([q]) => q === w);
+                  if (inQueue >= 0) setI(inQueue);
+                  else {
+                    setExtra(true);
+                    setI(k);
+                  }
                   setOpen(false);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

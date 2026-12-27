@@ -73,15 +73,22 @@ function wordsOfBook(book: LibraryBook) {
 // The shelf
 
 function KnownCount() {
-  const { known, learning } = useKnownWords();
+  const { known, learning, status } = useKnownWords();
+  const notes = useWordNotes();
+  const today = localDay();
+  const due = Object.entries(notes).filter(([w, n]) => status(w) === 'learning' && isDue(n, today)).length;
   return (
     <div className="st-count-row">
       <p className="st-count">
         <strong>{known}</strong> {known === 1 ? 'word' : 'words'} known
       </p>
-      {learning > 0 ? (
+      {due > 0 ? (
         <Link href="/stories/words" className="st-review-link">
-          Review {learning} {learning === 1 ? 'word' : 'words'} you’re learning →
+          Review {due} {due === 1 ? 'word' : 'words'} due today →
+        </Link>
+      ) : learning > 0 ? (
+        <Link href="/stories/words" className="st-review-link">
+          All caught up · see your {learning} learning {learning === 1 ? 'word' : 'words'} →
         </Link>
       ) : (
         known > 0 && (

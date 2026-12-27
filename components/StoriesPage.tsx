@@ -16,7 +16,17 @@ import Reader, { tokenize, type ReaderPage } from '@/components/Reader';
 import { amharicAudio } from '@/lib/amharicAudio';
 import SayButton from '@/components/SayButton';
 import { fidelRoman } from '@/lib/fidelRoman';
-import { isDue, localDay, reviewWord, setWordNote, setWordStatus, useKnownWords, useWordNotes } from '@/lib/knownWords';
+import {
+  isDue,
+  localDay,
+  reviewWord,
+  setWordNote,
+  setWordStatus,
+  useKnownWords,
+  useWordNotes,
+  type WordNote,
+} from '@/lib/knownWords';
+import Mascot from '@/components/Mascot';
 import { LEVEL_NAMES, LIBRARY, cleanWord, libraryBook, licenseUrl, splitSentences, type LibraryBook } from '@/lib/library';
 import { amharicShare, bookPages, deleteBook, getBook, newBookId, saveBook, useMyBooks, type MyBook } from '@/lib/myBooks';
 import { useProfile } from '@/lib/profile';
@@ -399,6 +409,44 @@ function mix(word: string, seed: number) {
   return h >>> 0;
 }
 
+/** All of today's words are reviewed: say when the next ones come back. */
+function DoneForToday({
+  learning,
+  today,
+  onPractise,
+}: {
+  learning: [string, WordNote][];
+  today: string;
+  onPractise: () => void;
+}) {
+  const next = learning.map(([, n]) => n.due).filter((d): d is string => !!d && d > today).sort()[0];
+  const nextCount = learning.filter(([, n]) => n.due === next).length;
+  return (
+    <div className="st-done-today" role="status">
+      <Mascot pose="happy" size={72} />
+      <p className="st-done-title">That’s all for today. ጎበዝ!</p>
+      {next && (
+        <p className="muted">
+          {nextCount} {nextCount === 1 ? 'word comes' : 'words come'} back {comesBack(next, today)}. Spacing reviews
+          out is what makes words stick.
+        </p>
+      )}
+      <button type="button" className="btn btn-secondary" onClick={onPractise}>
+        Practise anyway
+      </button>
+    </div>
+  );
+}
+
+/** "tomorrow", "in 3 days", or "on 14 Jan" for a review day after today. */
+function comesBack(day: string, today: string) {
+  const days = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days < 7) return `in ${days} days`;
+  return `on ${new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+}
+
 function Words() {
   const { user } = useAuth();
   const { status, known: knownCount } = useKnownWords();
@@ -481,7 +529,14 @@ function Words() {
         </p>
       </header>
       {!card && learning.length > 0 ? (
-        <p className="muted">Nothing left to review today. Your words come back on the days they’re due.</p>
+        <DoneForToday
+          learning={learning}
+          today={today}
+          onPractise={() => {
+            setExtra(true);
+            setI(0);
+          }}
+        />
       ) : !card ? (
         <p className="muted">
           No words to review yet. In any <Link href="/stories">story</Link>, tap a word and mark it{' '}
@@ -489,6 +544,24 @@ function Words() {
         </p>
       ) : (
         <div className="st-review">
+          {extra && (
+            <p className="st-extra-note">
+              Extra practice: a miss still counts, but right answers won’t bring a word closer to known until
+              it’s due.{' '}
+              {due.length > 0 && (
+                <button
+                  type="button"
+                  className="st-link-btn"
+                  onClick={() => {
+                    setExtra(false);
+                    setI(0);
+                  }}
+                >
+                  Back to today’s {due.length} {due.length === 1 ? 'word' : 'words'}
+                </button>
+              )}
+            </p>
+          )}
           {extra && i > 0 && i % queue.length === 0 && !open && (
             <p className="st-round-done" role="status">
               You went through all {queue.length} {queue.length === 1 ? 'word' : 'words'}. ጎበዝ! Here’s another round.

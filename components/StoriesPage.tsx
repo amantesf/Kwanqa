@@ -644,6 +644,9 @@ function Words() {
               </button>{' '}
               <small>{n.tr || fidelRoman(w)}</small>
               {n.meaning && ` · ${n.meaning}`}
+              <span className={`st-when${isDue(n, today) ? ' due' : ''}`}>
+                {isDue(n, today) ? 'due today' : `back ${comesBack(n.due!, today)}`}
+              </span>
             </li>
           ))}
         </ul>

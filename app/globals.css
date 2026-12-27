@@ -13632,6 +13632,23 @@ body:has(.practice-screen) {
   margin: 0;
 }
 
+/* when a learning word is next up, in the list */
+.st-when {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.st-when.due {
+  background-color: var(--green-soft);
+  color: var(--green-dark);
+}
+
 /* practising words that aren't due yet */
 .st-extra-note {
   margin: 0 0 12px;

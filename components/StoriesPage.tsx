@@ -512,7 +512,10 @@ function Words() {
       </Link>
       <header className="st-head">
         <h1>Words you’re learning</h1>
-        <p className="lead">Know it three times in a row and it moves to your known words.</p>
+        <p className="lead">
+          Get a word right on three different days and it moves to your known words. Each right answer sends it a
+          little further away: tomorrow, then in three days.
+        </p>
         {knownCount > 0 && (
           <p className="st-known-count">
             You know <strong>{knownCount}</strong> Amharic {knownCount === 1 ? 'word' : 'words'} 🎉
@@ -668,7 +671,7 @@ function Words() {
                   type="button"
                   className="st-link-btn"
                   onClick={() => {
-                    setWordNote(w, { ...n, streak: 0 }); // start its three-in-a-row over
+                    setWordNote(w, { ...n, streak: 0, due: localDay() }); // start over, from today
                     setWordStatus(w, 'learning');
                   }}
                 >

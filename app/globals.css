@@ -13669,6 +13669,7 @@ body:has(.practice-screen) {
 }
 
 .st-review-say {
+  display: inline-grid;
   margin-left: 6px;
   vertical-align: middle;
 }

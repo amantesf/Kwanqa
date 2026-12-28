@@ -31,9 +31,17 @@ export function mergeWords(local: Words, remote: Words, base: Words | null = nul
   return out;
 }
 
-/** Combines two devices' notes; this device's note wins for the same word. */
+/** Combines two devices' notes: this device's meaning wins, the furthest-along review schedule wins. */
 export function mergeNotes(local: Notes, remote: Notes): Notes {
-  return { ...remote, ...local };
+  const out: Notes = { ...remote, ...local };
+  // A word reviewed on both devices: keep the review schedule that's further
+  // along (the later due day), so a review on the phone isn't undone by the laptop.
+  for (const word of Object.keys(local)) {
+    const l = local[word];
+    const r = remote[word];
+    if (r?.due && (!l.due || r.due > l.due)) out[word] = { ...l, streak: r.streak, due: r.due };
+  }
+  return out;
 }
 
 export { clearWords };

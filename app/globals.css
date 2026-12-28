@@ -13632,8 +13632,9 @@ body:has(.practice-screen) {
   margin: 0;
 }
 
-/* when a learning word is next up, in the list */
-.st-when {
+/* when a learning word is next up, in the list (beats .st-word-list span) */
+.st-word-list .st-when {
+  font-family: inherit;
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -13644,7 +13645,7 @@ body:has(.practice-screen) {
   white-space: nowrap;
 }
 
-.st-when.due {
+.st-word-list .st-when.due {
   background-color: var(--green-soft);
   color: var(--green-dark);
 }
